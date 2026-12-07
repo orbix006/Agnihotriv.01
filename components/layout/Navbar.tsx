@@ -1,96 +1,41 @@
 'use client';
+
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { getUserRole, signOut } from '@/lib/auth';
+import { NAV_LINKS } from '@/lib/constants/navigation';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
-
-// Defined exact navigation links requested
-const NAV_LINKS = [
-  { label: 'Home', href: '/' },
-  { label: 'Portfolio', href: '/portfolio' },
-  { label: 'Process', href: '/#process' },
-  { label: 'Contact', href: '/contact' },
-];
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [role, setRole] = useState<string | null>(null);
-  const [loadingRole, setLoadingRole] = useState(true);
+  const [activeHash, setActiveHash] = useState('');
   const pathname = usePathname();
 
+  // Scroll detection for sticky header backdrop styling
   useEffect(() => {
-    let mounted = true;
-    async function checkRole() {
-      const currentRole = await getUserRole();
-      if (mounted) {
-        setRole(currentRole);
-        setLoadingRole(false);
-      }
-    }
-    checkRole();
-    return () => { mounted = false; };
-  }, []);
-
-  const handleLogout = async () => {
-    await signOut();
-    setRole(null);
-    window.location.href = '/';
-  };
-
-  const centerLinks = [...NAV_LINKS];
-  if (role === 'admin' || role === 'super_admin') {
-    centerLinks.push({ label: 'Admin Panel', href: '/admin' });
-  }
-
-  const mobileLinks: { label: string; href: string; onClick?: () => void }[] = [
-    { label: 'Home', href: '/' },
-    { label: 'Portfolio', href: '/portfolio' },
-    { label: 'Process', href: '/#process' },
-    { label: 'Contact', href: '/contact' },
-  ];
-
-  if (role === 'admin' || role === 'super_admin') {
-    mobileLinks.push({ label: 'Admin Panel', href: '/admin' });
-  }
-
-  if (role) {
-    mobileLinks.push({
-      label: 'Logout',
-      href: '#',
-      onClick: handleLogout
-    });
-  } else {
-    mobileLinks.push({
-      label: 'Login',
-      href: '/auth/login'
-    });
-  }
-
-  mobileLinks.push({ label: 'Book Consultation', href: '/contact' });
-
-  // Scroll handler for dynamic background transformation
-  useEffect(() => {
-    let isScrolled = false;
-    const onScroll = () => {
-      const shouldScroll = window.scrollY > 30;
-      if (shouldScroll !== isScrolled) {
-        isScrolled = shouldScroll;
-        setScrolled(shouldScroll);
-      }
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
     };
-    // Run on mount to check initial scroll position
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile menu on route change
+  // Track active section hash on client
+  useEffect(() => {
+    const handleHashChange = () => {
+      setActiveHash(window.location.hash);
+    };
+    handleHashChange();
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [pathname]);
+
+  // Close mobile drawer on route changes
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
@@ -107,180 +52,187 @@ export function Navbar() {
     };
   }, [menuOpen]);
 
+  const isLinkActive = (href: string) => {
+    if (href === '/') {
+      return pathname === '/' && !activeHash;
+    }
+    if (href.startsWith('/#')) {
+      return pathname === '/' && activeHash === href.replace('/', '');
+    }
+    return pathname === href;
+  };
+
   return (
     <>
-      <motion.header
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+      <header
         className={cn(
-          'fixed top-0 inset-x-0 z-50 transition-all duration-500',
+          'fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out',
           scrolled
-            ? 'bg-onyx/95 border-b border-gold/10 py-4'
-            : 'bg-transparent py-6'
+            ? 'bg-warm-black/95 dark:bg-onyx/90 backdrop-blur-md border-b border-gold/20 py-3.5 shadow-sm dark:shadow-2xl'
+            : 'bg-gradient-to-b from-black/75 via-black/30 to-transparent dark:from-onyx/90 dark:via-onyx/30 dark:to-transparent py-5 sm:py-6'
         )}
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="flex items-center justify-between h-14">
-            {/* Logo Image + Brand Name Text */}
-            <Link
-              href="/"
-              className="group flex items-center gap-3 leading-none z-50 select-none"
-            >
-              <Image
-                src="/images/logo.png"
-                alt="Avaat Design Logo"
-                width={40}
-                height={40}
-                className="h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                priority
-              />
-              <span className="font-cormorant text-xl tracking-wider text-ivory group-hover:text-gold transition-colors duration-300 font-semibold uppercase">
-                Avaat Design
-              </span>
-            </Link>
-
-            {/* Desktop Navigation Links */}
-            <ul className="hidden md:flex items-center gap-8">
-              {centerLinks.map((link) => {
-                const isActive = pathname === link.href;
-                return (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className={cn(
-                        'relative py-2 font-jost text-xs tracking-[0.2em] uppercase transition-colors duration-300 group block',
-                        isActive ? 'text-gold' : 'text-muted hover:text-ivory'
-                      )}
-                    >
-                      {link.label}
-                      {/* Interactive Gold Slide Underline */}
-                      <span
-                        className={cn(
-                          'absolute bottom-0 left-0 h-px bg-gold transition-all duration-300',
-                          isActive ? 'w-full' : 'w-0 group-hover:w-full'
-                        )}
-                      />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <div className="hidden md:flex items-center gap-6">
-              {!loadingRole && (
-                role ? (
-                  <button
-                    onClick={handleLogout}
-                    className="font-jost text-[10px] text-ivory hover:text-gold uppercase tracking-[0.2em] transition-colors"
-                  >
-                    Logout
-                  </button>
-                ) : (
-                  <Link
-                    href="/auth/login"
-                    className="font-jost text-[10px] text-ivory hover:text-gold uppercase tracking-[0.2em] transition-colors"
-                  >
-                    Login
-                  </Link>
-                )
-              )}
-
-              <ThemeToggle />
-
-              {/* CTA Option: Book Consultation */}
+          {/* 3-Column Grid for True Independent Center Alignment */}
+          <div className="grid grid-cols-2 md:grid-cols-3 items-center">
+            
+            {/* 1. LEFT SECTION – ARTIST BRAND */}
+            <div className="flex items-center justify-start">
               <Link
-                href="/contact"
-                id="navbar-cta"
-                className="hidden md:inline-flex items-center px-6 py-2.5 border border-gold/60 text-gold font-jost text-[10px] tracking-[0.2em] uppercase hover:bg-gold hover:text-onyx hover:border-gold transition-all duration-300"
+                href="/"
+                className="group inline-flex items-center gap-2.5 sm:gap-3 text-left focus:outline-none select-none"
+                aria-label="Anubhuti Agnihotri Homepage"
               >
-                Book Consultation
+                <span className={cn(
+                  'font-cormorant text-xl sm:text-2xl tracking-[0.2em] sm:tracking-[0.24em] uppercase font-light transition-colors duration-300 whitespace-nowrap',
+                  scrolled ? 'text-ivory group-hover:text-gold' : 'text-white dark:text-ivory group-hover:text-gold'
+                )}>
+                  Anubhuti <span className="font-normal italic text-gold group-hover:text-gold-light transition-colors">Agnihotri</span>
+                </span>
               </Link>
             </div>
 
-            {/* Hamburger Trigger */}
-            <button
-              id="mobile-menu-toggle"
-              onClick={() => setMenuOpen((o) => !o)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={menuOpen}
-              className="md:hidden relative z-50 text-ivory hover:text-gold transition-colors p-2 -mr-2"
-            >
-              {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-            {/* Mobile Theme Toggle */}
-            <div className="md:hidden ml-2">
-              <ThemeToggle />
-            </div>
-          </nav>
-        </div>
-      </motion.header>
+            {/* 2. CENTER SECTION – NAVIGATION (True Center) */}
+            <nav className="hidden md:flex items-center justify-center gap-8 lg:gap-10">
+              {NAV_LINKS.map((link) => {
+                const active = isLinkActive(link.href);
+                return (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => {
+                      if (link.href.startsWith('/#')) {
+                        setActiveHash(link.href.replace('/', ''));
+                      } else {
+                        setActiveHash('');
+                      }
+                    }}
+                    className={cn(
+                      'font-jost text-xs tracking-[0.22em] uppercase transition-all duration-300 relative py-1.5',
+                      active
+                        ? 'text-gold font-medium'
+                        : scrolled
+                        ? 'text-muted hover:text-ivory font-normal'
+                        : 'text-white/90 dark:text-muted hover:text-white dark:hover:text-ivory font-normal'
+                    )}
+                  >
+                    <span>{link.label}</span>
+                    {/* Active / Hover underline animation */}
+                    <span
+                      className={cn(
+                        'absolute bottom-0 left-0 h-px bg-gold transition-all duration-300',
+                        active ? 'w-full' : 'w-0 hover:w-full group-hover:w-full'
+                      )}
+                    />
+                  </Link>
+                );
+              })}
+            </nav>
 
-      {/* Mobile Full-Screen Overlay Menu */}
+            {/* 3. RIGHT SECTION – ACTIONS (Theme Switcher + Login + Mobile Toggle) */}
+            <div className="flex items-center justify-end gap-3 sm:gap-5">
+              {/* Theme Switcher */}
+              <div className="flex items-center">
+                <ThemeToggle />
+              </div>
+
+              {/* Minimal Login Link */}
+              <Link
+                href="/auth/login"
+                className={cn(
+                  'hidden sm:inline-flex items-center gap-2 font-jost text-xs tracking-[0.2em] uppercase px-4 py-2 border rounded transition-all duration-300 group',
+                  scrolled
+                    ? 'border-gold/30 hover:border-gold text-ivory hover:text-gold bg-onyx/50 hover:bg-gold/10'
+                    : 'border-white/30 dark:border-gold/30 hover:border-gold text-white dark:text-ivory hover:text-gold bg-black/30 dark:bg-onyx/50 hover:bg-gold/10'
+                )}
+                aria-label="Account Login"
+              >
+                <User className="w-3.5 h-3.5 text-gold/80 group-hover:text-gold transition-colors" />
+                <span>Login</span>
+              </Link>
+
+              {/* Mobile Hamburger Toggle Button */}
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="p-2 text-ivory hover:text-gold transition-colors focus:outline-none md:hidden"
+                aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              >
+                {menuOpen ? <X className="w-6 h-6 text-gold" /> : <Menu className="w-6 h-6" />}
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Menu Overlay */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease: 'easeInOut' }}
-            className="fixed inset-0 z-40 bg-onyx/98 backdrop-blur-2xl flex flex-col items-center justify-center"
+            initial={{ opacity: 0, y: -15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 z-40 bg-onyx/95 dark:bg-onyx/98 backdrop-blur-2xl flex flex-col justify-between pt-28 pb-10 px-6 md:hidden overflow-y-auto"
           >
-            {/* Top gold line accent */}
-            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-gold to-transparent opacity-30" />
+            <div className="flex flex-col items-center text-center">
+              {/* Artist Monogram Stamp */}
+              <div className="w-12 h-12 rounded-full border border-gold/40 flex items-center justify-center bg-gold/5 mb-3">
+                <span className="font-cormorant text-xl text-gold font-light tracking-widest">
+                  AA
+                </span>
+              </div>
+              <p className="font-cormorant text-2xl text-ivory tracking-[0.2em] uppercase font-light">
+                Anubhuti Agnihotri
+              </p>
+              <span className="font-jost text-[10px] tracking-[0.3em] uppercase text-gold/80 mt-1">
+                Classical Pianist
+              </span>
 
-            {/* Mobile Drawer Theme Toggle at top left */}
-            <div className="absolute top-6 left-6 z-50">
-              <ThemeToggle />
-            </div>
+              <div className="w-16 h-px bg-gold/30 my-6" />
 
-            {/* Decorative layout elements */}
-            <div className="absolute top-0 left-[10%] w-px h-1/4 bg-gradient-to-b from-transparent to-gold/10" />
-            <div className="absolute bottom-0 right-[10%] w-px h-1/4 bg-gradient-to-t from-transparent to-gold/10" />
-
-            <nav className="w-full text-center">
-              <ul className="flex flex-col items-center gap-6">
-                {!loadingRole && mobileLinks.map((link, i) => {
-                  const isActive = pathname === link.href;
+              {/* Mobile Navigation List */}
+              <nav className="flex flex-col gap-5 w-full max-w-xs">
+                {NAV_LINKS.map((link) => {
+                  const active = isLinkActive(link.href);
                   return (
-                    <motion.li
-                      key={link.label + '-' + link.href}
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 15 }}
-                      transition={{
-                        delay: i * 0.05 + 0.1,
-                        duration: 0.5,
-                        ease: [0.16, 1, 0.3, 1],
+                    <Link
+                      key={link.label}
+                      href={link.href}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        if (link.href.startsWith('/#')) {
+                          setActiveHash(link.href.replace('/', ''));
+                        } else {
+                          setActiveHash('');
+                        }
                       }}
-                    >
-                      {link.onClick ? (
-                        <button
-                          onClick={() => {
-                            setMenuOpen(false);
-                            link.onClick?.();
-                          }}
-                          className="font-cormorant text-4xl sm:text-5xl tracking-wide text-ivory hover:text-gold transition-colors duration-300 block py-1 w-full text-center"
-                        >
-                          {link.label}
-                        </button>
-                      ) : (
-                        <Link
-                          href={link.href}
-                          onClick={() => setMenuOpen(false)}
-                          className={cn(
-                            'font-cormorant text-4xl sm:text-5xl tracking-wide transition-colors duration-300 block py-1',
-                            isActive ? 'text-gold italic font-medium' : 'text-ivory hover:text-gold'
-                          )}
-                        >
-                          {link.label}
-                        </Link>
+                      className={cn(
+                        'font-cormorant text-2xl tracking-[0.16em] uppercase transition-colors py-1',
+                        active ? 'text-gold font-medium' : 'text-ivory hover:text-gold'
                       )}
-                    </motion.li>
+                    >
+                      {link.label}
+                    </Link>
                   );
                 })}
-              </ul>
-            </nav>
+              </nav>
+            </div>
+
+            {/* Mobile Footer Actions (Theme + Login) */}
+            <div className="flex flex-col items-center gap-5 pt-6 border-t border-gold/15 w-full max-w-xs mx-auto">
+              <Link
+                href="/auth/login"
+                onClick={() => setMenuOpen(false)}
+                className="w-full text-center py-3 border border-gold/40 text-ivory font-jost text-xs tracking-[0.25em] uppercase hover:bg-gold hover:text-onyx transition-all duration-300"
+              >
+                Login to Portal
+              </Link>
+              <div className="flex items-center gap-3 text-muted text-xs font-jost tracking-wider">
+                <span>Theme Mode</span>
+                <ThemeToggle />
+              </div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,89 +1,98 @@
-// Responsibility: Static service data for the AVAAT Design services
-import { Service } from '@/types/service';
+// Responsibility: Event types & booking offerings for Anubhuti Agnihotri
+export interface EventBookingService {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  iconName: string;
+  features: string[];
+  startingPrice?: string | null;
+  feeNotice?: string;
+}
 
-export const SERVICES: Service[] = [
+export const SERVICES: EventBookingService[] = [
   {
     id: '1',
-    title: 'Interior Design',
-    slug: 'interior-design',
+    title: 'Corporate Events & Summits',
+    slug: 'corporate-events',
     description:
-      'Creating elegant, functional interiors tailored to your lifestyle and aesthetic vision.',
-    iconName: 'Sparkles',
+      'Prestigious grand piano performances tailored to elevate annual summits, high-stakes banquets, and executive leadership dinners.',
+    iconName: 'Award',
     features: [
-      'Residential Interiors',
-      'Commercial Spaces',
-      'Material Selection',
-      'Lighting & Styling',
+      'Welcome receptions and keynote preludes',
+      'Curated classical and refined crossover repertoire',
+      'Digital grand piano sound and staging included',
+      'Flawless professional etiquette and punctuality',
     ],
   },
   {
     id: '2',
-    title: 'Architectural Design',
-    slug: 'architectural-design',
+    title: 'Luxury Hotel & Resort Soirées',
+    slug: 'luxury-hotel-events',
     description:
-      'Designing innovative structures that balance beauty, efficiency, and sustainability.',
-    iconName: 'Compass',
+      'Ambient classical recitals for five-star hotels, luxury resort evenings, fine dining galas, and VIP hospitality showcases.',
+    iconName: 'Sparkles',
     features: [
-      'Conceptual Design',
-      'Spatial Planning',
-      'Construction Drawings',
-      'Site Inspections',
+      'Tailored sets for grand lobbies, lounges and courtyards',
+      'Timeless European masters (Chopin, Debussy, Liszt)',
+      'Acoustic balance tuned specifically to the space',
+      'Experience at luxury venues like The Oberoi Sukhvilas',
     ],
   },
   {
     id: '3',
-    title: 'Renovation & Remodeling',
-    slug: 'renovation-remodeling',
+    title: 'Private Celebrations & Soirées',
+    slug: 'private-celebrations',
     description:
-      'Transforming existing spaces into modern environments while preserving their character.',
-    iconName: 'Hammer',
+      'Intimate acoustic piano artistry for milestone birthdays, anniversary dinners, art collector evenings, and exclusive salon gatherings.',
+    iconName: 'Heart',
     features: [
-      'Full Home Remodels',
-      'Kitchen & Bath Styling',
-      'Structural Changes',
-      'Heritage Preservation',
+      'Intimate, emotionally captivating music curated for guests',
+      'Personalized repertoire requests upon advance notice',
+      'Unobtrusive setup fitting elegant residences',
+      'Memorable, bespoke artistic ambiance',
     ],
   },
   {
     id: '4',
-    title: 'Space Planning',
-    slug: 'space-planning',
+    title: 'Cultural Evenings & Festivals',
+    slug: 'cultural-evenings',
     description:
-      'Optimizing layouts to enhance comfort, functionality, and flow.',
-    iconName: 'Layout',
+      'Formal classical solo recitals and multi-disciplinary collaborations for cultural institutions, literature fests, and arts societies.',
+    iconName: 'Music',
     features: [
-      'Furniture Layouts',
-      'Flow & Traffic Analysis',
-      'Efficiency Mapping',
-      'Ergonomic Design',
+      'Full solo recital programs with program notes',
+      'Virtuosic classical repertoire and ATCL diploma works',
+      'Engaging stage presence and artist introduction',
+      'Past performances at Bharat Bhawan & Manekshaw Centre',
     ],
   },
   {
     id: '5',
-    title: '3D Visualization',
-    slug: '3d-visualization',
+    title: 'Brand Launches & VIP Gatherings',
+    slug: 'brand-launches',
     description:
-      'Realistic renders and visual concepts that bring ideas to life before construction begins.',
-    iconName: 'Box',
+      'Bespoke musical experiences designed for luxury product launches, high-end automobile reveals, watchmakers, and premium fashion events.',
+    iconName: 'Crown',
     features: [
-      '3D Photo Realistic Renders',
-      'Virtual VR Walkthroughs',
-      'Material Previews',
-      'Lighting Mockups',
+      'Sleek aesthetic matching premium brand identity',
+      'Custom timed cues and entrance compositions',
+      'Digital grand piano with impeccable visual presence',
+      'Collaborations with brands like Mercedes and Glen Grant',
     ],
   },
   {
     id: '6',
-    title: 'Furniture & Material Selection',
-    slug: 'furniture-material-selection',
+    title: 'Wedding Functions & Ceremonies',
+    slug: 'wedding-functions',
     description:
-      'Curated finishes, furnishings, and materials that elevate every project.',
-    iconName: 'Layers',
+      'Sophisticated piano melodies to accompany cocktail soirees, ceremonial walks, cocktail dinners, and high-end wedding receptions.',
+    iconName: 'GlassWater',
     features: [
-      'Bespoke Furniture Sourcing',
-      'Textile & Fabric Curation',
-      'Finish Schedules',
-      'Procurement Management',
+      'Romantic classical melodies and classical adaptations',
+      'Seamless coordination with event planners & sound engineers',
+      'Flawless tone and elegant artist attire',
+      'Transparent pricing inclusive of digital grand piano',
     ],
   },
 ];

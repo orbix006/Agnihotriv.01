@@ -55,12 +55,12 @@ export async function BeforeAfter() {
         <section id="before-after" className="section-pad bg-warm-black relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-onyx via-warm-black to-onyx pointer-events-none" />
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center py-20">
-            <SectionHeading eyebrow="Transformation" heading="The AVAAT Effect" center />
+            <SectionHeading eyebrow="Transformation" heading="The Performance Experience" center />
             <p className="font-jost text-muted text-base max-w-lg mx-auto mb-10 leading-relaxed font-light">
               Our dynamic before-and-after space styling comparisons are currently being processed. Please contact our design studio to arrange a portfolio walkthrough.
             </p>
             <Link
-              href="/contact"
+              href="/#contact"
               className="inline-flex items-center px-8 py-3.5 border border-gold text-gold font-jost text-[10px] tracking-[0.25em] uppercase hover:bg-gold hover:text-onyx transition-all duration-300 shadow-lg"
             >
               Request Design Tour
@@ -84,12 +84,12 @@ export async function BeforeAfter() {
     return (
       <section id="before-after" className="section-pad bg-warm-black relative overflow-hidden">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center py-20">
-          <SectionHeading eyebrow="Transformation" heading="The AVAAT Effect" center />
+          <SectionHeading eyebrow="Transformation" heading="The Performance Experience" center />
           <p className="font-jost text-muted text-sm max-w-md mx-auto mb-8 mt-4">
             An error occurred while loading our comparisons showcase. Please contact our studio or try reloading the page.
           </p>
           <Link
-            href="/contact"
+            href="/#contact"
             className="inline-flex items-center px-6 py-3 border border-gold text-gold font-jost text-xs tracking-[0.2em] uppercase hover:bg-gold hover:text-onyx transition-all duration-300"
           >
             Contact Support

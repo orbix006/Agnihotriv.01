@@ -10,9 +10,9 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'The Journal | AVAAT Design Insights',
+  title: 'The Journal | Classical Perspectives & Musical Notes',
   description:
-    'Design trends, architectural perspectives, and interior design deep-dives from the AVAAT Design team.',
+    'Classical perspectives, recital reflections, and musical deep-dives from Anubhuti Agnihotri.',
 };
 
 export default async function BlogPage() {
@@ -62,7 +62,7 @@ export default async function BlogPage() {
       })
     : 'Recent Insights';
 
-  const featuredAuthor = featured.author?.name || 'AVAAT Editorial';
+  const featuredAuthor = featured.author?.name || 'Anubhuti Editorial';
 
   return (
     <>
@@ -102,7 +102,7 @@ export default async function BlogPage() {
                 />
               ) : (
                 <div className="absolute inset-0 bg-gradient-to-br from-onyx via-warm-black to-gold/10 flex flex-col items-center justify-center p-6 text-center select-none">
-                  <span className="font-cormorant text-3xl text-gold tracking-widest uppercase mb-2">AVAAT</span>
+                  <span className="font-cormorant text-2xl text-gold tracking-widest uppercase mb-2">ANUBHUTI AGNIHOTRI</span>
                   <span className="font-jost text-[10px] text-muted/60 tracking-[0.4em] uppercase">Featured Curation</span>
                 </div>
               )}

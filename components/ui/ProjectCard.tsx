@@ -44,7 +44,7 @@ export function ProjectCard({ project, index = 0, className }: ProjectCardProps)
     if (proj.client) {
       return proj.client;
     }
-    return 'AVAAT Curation';
+    return 'Anubhuti Agnihotri';
   })();
 
   const projectYear = 'completionYear' in project ? project.completionYear : project.year;
@@ -74,7 +74,7 @@ export function ProjectCard({ project, index = 0, className }: ProjectCardProps)
           ) : (
             /* Premium design placeholder if coverImage is missing */
             <div className="absolute inset-0 bg-gradient-to-br from-onyx via-warm-black to-gold/15 flex flex-col items-center justify-center p-6 text-center select-none">
-              <span className="font-cormorant text-2xl text-gold tracking-widest uppercase mb-2">AVAAT</span>
+              <span className="font-cormorant text-xl text-gold tracking-widest uppercase mb-2">ANUBHUTI AGNIHOTRI</span>
               <span className="font-jost text-[9px] text-muted/60 tracking-[0.40em] uppercase">Bespoke Concept</span>
             </div>
           )}

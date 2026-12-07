@@ -19,12 +19,12 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   const post = await getBlogPostBySlug(params.slug);
   if (!post) {
     return {
-      title: 'Post Not Found — AVAAT Design Journal',
+      title: 'Post Not Found — Anubhuti Agnihotri Journal',
       description: 'The requested journal entry could not be found.',
     };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://avaat.design';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://anubhutiagnihotri.com';
   const metaTitle = post.seoTitle || post.title;
   const metaDesc = post.seoDescription || post.excerpt;
 
@@ -36,16 +36,16 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
       type: 'article',
       locale: 'en_US',
       url: `${siteUrl}/blog/${post.slug}`,
-      siteName: 'AVAAT Design',
-      title: `${metaTitle} — AVAAT Design Journal`,
+      siteName: 'Anubhuti Agnihotri',
+      title: `${metaTitle} — Anubhuti Agnihotri Journal`,
       description: metaDesc,
       publishedTime: post.publishedAt || undefined,
-      authors: post.author?.name ? [post.author.name] : ['AVAAT Editorial'],
+      authors: post.author?.name ? [post.author.name] : ['Anubhuti Editorial'],
       images: post.featuredImage ? [{ url: post.featuredImage, width: 800, height: 500, alt: post.title }] : [],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${metaTitle} — AVAAT Design Journal`,
+      title: `${metaTitle} — Anubhuti Agnihotri Journal`,
       description: metaDesc,
       images: post.featuredImage ? [post.featuredImage] : [],
     },
@@ -92,7 +92,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       })
     : 'Recent Insights';
 
-  const authorName = post.author?.name || 'AVAAT Editorial';
+  const authorName = post.author?.name || 'Anubhuti Editorial';
   const authorInitials = authorName.charAt(0).toUpperCase();
 
   return (
@@ -173,7 +173,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               />
             ) : (
               <div className="absolute inset-0 bg-gradient-to-br from-onyx via-warm-black to-gold/10 flex flex-col items-center justify-center p-6 text-center select-none">
-                <span className="font-cormorant text-5xl text-gold tracking-widest uppercase mb-2">AVAAT</span>
+                <span className="font-cormorant text-3xl text-gold tracking-widest uppercase mb-2">ANUBHUTI AGNIHOTRI</span>
                 <span className="font-jost text-xs text-muted/60 tracking-[0.4em] uppercase">Journal Curation</span>
               </div>
             )}

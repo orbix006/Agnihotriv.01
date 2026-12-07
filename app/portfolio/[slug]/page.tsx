@@ -35,11 +35,11 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   const project = await getProjectBySlug(params.slug);
   if (!project) {
     return {
-      title: 'Project Not Found — AVAAT Design',
+      title: 'Performance Not Found — Anubhuti Agnihotri',
     };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://avaat.design';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://anubhutiagnihotri.com';
   const metaTitle = project.seoTitle || project.title;
   const metaDesc = project.seoDescription || project.shortDescription || project.overview || '';
 
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
       type: 'article',
       locale: 'en_US',
       url: `${siteUrl}/portfolio/${project.slug}`,
-      siteName: 'AVAAT Design',
+      siteName: 'Anubhuti Agnihotri',
       title: `${metaTitle} — Case Study`,
       description: metaDesc,
       images: project.coverImage ? [{ url: project.coverImage, width: 800, height: 600, alt: project.title }] : [],
@@ -92,7 +92,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     .slice(0, 3);
 
   // Fallbacks
-  const projectClient = project.client || 'AVAAT Curation';
+  const projectClient = project.client || 'Anubhuti Agnihotri';
   const projectCategory = getCategoryLabel(project.category);
   const projectYear = project.completionYear || project.year || 'Recent Showcase';
   const displayOverview = project.overview || project.shortDescription || project.description || '';
@@ -140,7 +140,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-onyx via-warm-black to-gold/15 flex flex-col items-center justify-center p-6 text-center select-none">
-              <span className="font-cormorant text-5xl text-gold tracking-[0.2em] uppercase mb-2">AVAAT</span>
+              <span className="font-cormorant text-3xl text-gold tracking-[0.2em] uppercase mb-2">ANUBHUTI AGNIHOTRI</span>
               <span className="font-jost text-sm text-muted/50 tracking-[0.40em] uppercase">Bespoke Architectural Portfolio</span>
             </div>
           )}
@@ -269,7 +269,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 {/* Decorative luxury callout block */}
                 <div className="border-l-2 border-gold pl-6 py-4 my-8 bg-onyx/20">
                   <p className="font-cormorant text-xl md:text-2xl text-gold-light italic">
-                    &ldquo;AVAAT did not just construct spaces; they shaped the atmosphere. The execution combined with visual poetry is pure artistry.&rdquo;
+                    &ldquo;Anubhuti did not just perform music; she shaped the atmosphere. The execution combined with artistic poetry is pure mastery.&rdquo;
                   </p>
                   <span className="font-jost text-[10px] tracking-widest text-muted uppercase mt-3 block">
                     — Executive Stakeholder, {projectClient}
@@ -286,7 +286,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
               <div className="mb-16 text-center">
                 <span className="eyebrow block mb-3">Transformation</span>
-                <h2 className="font-cormorant text-4xl text-ivory">The AVAAT Effect</h2>
+                <h2 className="font-cormorant text-4xl text-ivory">The Performance Experience</h2>
                 <div className="w-16 h-px bg-gold mx-auto mt-4 mb-4" />
                 <p className="font-jost text-muted text-sm max-w-md mx-auto leading-relaxed font-light">
                   Interact with the slider below to witness the spacing comparison from initial construction stages to finalized bespoke implementation.

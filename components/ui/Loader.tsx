@@ -1,13 +1,19 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export function Loader() {
-  const [visible, setVisible] = useState(true);
+  const pathname = usePathname();
+  const isAdminOrAuth = pathname?.startsWith('/admin') || pathname?.startsWith('/auth');
+  const [visible, setVisible] = useState(!isAdminOrAuth);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
+    if (isAdminOrAuth) {
+      setVisible(false);
+      return;
+    }
     // Accumulate progress fast then slow near 100
     let raf: number;
     const startTime = performance.now();
@@ -30,7 +36,7 @@ export function Loader() {
       cancelAnimationFrame(raf);
       clearTimeout(timer);
     };
-  }, []);
+  }, [isAdminOrAuth]);
 
   return (
     <AnimatePresence>
@@ -46,22 +52,14 @@ export function Loader() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center flex flex-col items-center gap-6"
+            className="text-center flex flex-col items-center gap-4 px-4"
           >
-            <Image
-              src="/images/logo.png"
-              alt="Avaat Design Logo"
-              width={80}
-              height={80}
-              className="h-16 md:h-20 w-auto object-contain mx-auto"
-              priority
-            />
             <div>
-              <p className="font-cormorant text-7xl md:text-9xl text-gold tracking-[0.35em] pl-[0.35em]">
-                AVAAT
+              <p className="font-cormorant text-4xl sm:text-6xl md:text-7xl text-ivory tracking-[0.25em] pl-[0.25em] font-light uppercase">
+                Anubhuti <span className="font-normal italic text-gold">Agnihotri</span>
               </p>
-              <p className="font-jost text-xs text-muted tracking-[0.5em] uppercase mt-2 pl-[0.5em]">
-                Design Studio
+              <p className="font-jost text-xs sm:text-sm text-muted tracking-[0.4em] uppercase mt-3 pl-[0.4em] font-light">
+                Classical Pianist &bull; Performing Artist
               </p>
             </div>
           </motion.div>

@@ -21,7 +21,7 @@ export function BlogSidebar({ recentPosts = [] }: BlogSidebarProps) {
       <div className="border border-gold/15 bg-onyx/40 p-8 text-center">
         <span className="eyebrow block mb-3">Stay Inspired</span>
         <h3 className="font-cormorant text-2xl text-ivory mb-3">
-          Connect With AVAAT
+          Connect With Anubhuti
         </h3>
         <p className="font-jost text-xs text-muted leading-relaxed mb-6">
           Follow our latest projects, design insights, and studio updates.
@@ -87,7 +87,7 @@ export function BlogSidebar({ recentPosts = [] }: BlogSidebarProps) {
           Ready to transform your space?
         </p>
         <Link
-          href="/contact"
+          href="/#contact"
           className="font-jost text-[10px] tracking-[0.2em] uppercase text-gold hover:text-gold-light transition-colors"
         >
           Book a Consultation →

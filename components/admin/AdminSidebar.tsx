@@ -7,7 +7,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
   FolderGit2,
-  Briefcase,
   Inbox,
   LogOut,
   ChevronLeft,
@@ -24,9 +23,8 @@ interface SidebarItem {
 
 const sidebarItems: SidebarItem[] = [
   { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
-  { label: 'Projects', href: '/admin/projects', icon: FolderGit2 },
-  { label: 'Services', href: '/admin/services', icon: Briefcase },
   { label: 'Leads', href: '/admin/leads', icon: Inbox },
+  { label: 'Portfolio Management', href: '/admin/projects', icon: FolderGit2 },
 ];
 
 interface AdminSidebarProps {
@@ -42,7 +40,7 @@ export function AdminSidebar({
   isCollapsed,
   setIsCollapsed,
 }: AdminSidebarProps) {
-  const [fullName, setFullName] = useState<string>('Avaat Admin');
+  const [fullName, setFullName] = useState<string>('Anubhuti Admin');
   const [role, setRole] = useState<string>('Super Admin');
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const pathname = usePathname();
@@ -52,7 +50,7 @@ export function AdminSidebar({
     const fetchProfile = async () => {
       const profile = await getAdminProfile();
       if (profile) {
-        setFullName(profile.full_name || 'Avaat Admin');
+        setFullName(profile.full_name || 'Anubhuti Admin');
         setRole(profile.role || 'Super Admin');
         setAvatarUrl(profile.avatar_url);
       }
@@ -98,15 +96,14 @@ export function AdminSidebar({
         <div>
           {/* Logo Header */}
           <div className={`h-20 flex flex-col justify-center border-b border-gold/10 transition-all duration-300 ${isCollapsed ? 'px-4 items-center' : 'px-6'}`}>
-            <Link href="/" className="flex items-center gap-3 group">
-              <img
-                src="/images/logo.png"
-                alt="Avaat Design Logo"
-                className={`h-8 w-auto object-contain transition-all duration-300 ${isCollapsed ? 'scale-75' : ''}`}
-              />
-              {!isCollapsed && (
-                <span className="font-cormorant text-sm tracking-wider text-ivory group-hover:text-gold transition-colors duration-300 font-semibold uppercase">
-                  Avaat Design
+            <Link href="/" className="flex items-center gap-2 group">
+              {!isCollapsed ? (
+                <span className="font-cormorant text-sm tracking-[0.18em] text-ivory group-hover:text-gold transition-colors duration-300 font-light uppercase">
+                  Anubhuti <span className="font-normal italic text-gold">Agnihotri</span>
+                </span>
+              ) : (
+                <span className="font-cormorant text-base text-gold font-normal italic">
+                  AA
                 </span>
               )}
               {!isCollapsed && (
@@ -117,7 +114,7 @@ export function AdminSidebar({
             </Link>
             {!isCollapsed && (
               <span className="text-[10px] text-muted tracking-widest uppercase mt-0.5 animate-in fade-in duration-300">
-                Studio Management
+                Artist Management
               </span>
             )}
           </div>
@@ -209,14 +206,9 @@ export function AdminSidebar({
             <div>
               {/* Drawer Header */}
               <div className="flex items-center justify-between pb-6 border-b border-gold/10">
-                <div className="flex items-center gap-2.5">
-                  <img
-                    src="/images/logo.png"
-                    alt="Avaat Design Logo"
-                    className="h-8 w-auto object-contain"
-                  />
-                  <span className="font-cormorant text-sm tracking-wider text-ivory font-semibold uppercase">
-                    Avaat Design
+                <div className="flex items-center gap-2">
+                  <span className="font-cormorant text-sm tracking-[0.18em] text-ivory font-light uppercase">
+                    Anubhuti <span className="font-normal italic text-gold">Agnihotri</span>
                   </span>
                   <span className="text-[8px] bg-gold/10 text-gold px-1 py-0.5 border border-gold/20 tracking-wider uppercase rounded">Admin</span>
                 </div>

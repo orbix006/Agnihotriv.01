@@ -1,16 +1,19 @@
-export type DbStatus = 'pending' | 'contacted' | 'in_progress' | 'completed' | 'cancelled';
-export type UiStatus = 'New' | 'Contacted' | 'Closed';
+export type DbStatus = 'new' | 'in_progress' | 'closed';
+export type UiStatus = 'New' | 'In Progress' | 'Closed';
 
 export function mapUiToDbStatus(uiStatus: UiStatus): DbStatus {
   switch (uiStatus) {
-    case 'New': return 'pending';
-    case 'Contacted': return 'contacted';
-    case 'Closed': return 'completed';
+    case 'New':
+      return 'new';
+    case 'In Progress':
+      return 'in_progress';
+    case 'Closed':
+      return 'closed';
   }
 }
 
-export function mapDbToUiStatus(dbStatus: DbStatus, _internalNotes?: string | null): UiStatus {
-  if (dbStatus === 'pending') return 'New';
-  if (dbStatus === 'contacted') return 'Contacted';
-  return 'Closed';
+export function mapDbToUiStatus(dbStatus: string | null | undefined): UiStatus {
+  if (dbStatus === 'in_progress') return 'In Progress';
+  if (dbStatus === 'closed') return 'Closed';
+  return 'New';
 }

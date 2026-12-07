@@ -62,7 +62,7 @@ export async function Services() {
               Our curated collection of bespoke architecture and design services is currently being refined. Let us collaborate with you directly to realize your vision.
             </p>
             <Link
-              href="/contact"
+              href="/#contact"
               className="inline-flex items-center px-8 py-3.5 border border-gold text-gold font-jost text-[10px] tracking-[0.25em] uppercase hover:bg-gold hover:text-onyx transition-all duration-300 shadow-lg"
             >
               Book Private Consultation
@@ -122,7 +122,7 @@ export async function Services() {
             An error occurred while loading our services. Please contact our support team or try reloading the page.
           </p>
           <Link
-            href="/contact"
+            href="/#contact"
             className="inline-flex items-center px-6 py-3 border border-gold text-gold font-jost text-xs tracking-[0.2em] uppercase hover:bg-gold hover:text-onyx transition-all duration-300"
           >
             Contact Support

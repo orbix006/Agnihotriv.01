@@ -4,17 +4,23 @@
 
 @layer base {
   :root {
-    --onyx-rgb: 249 249 251;
-    --warm-black-rgb: 255 255 255;
-    --ivory-rgb: 20 20 23;
-    --muted-rgb: 107 114 128;
+    /* Refined Luxury Classical Music Light Palette:
+       - warm-black (primary surface): warm cream / soft ivory (250, 248, 245)
+       - onyx (elevated card & contrast surface): crisp warm linen (242, 239, 233)
+       - ivory (primary text): rich deep charcoal (28, 26, 23)
+       - muted (secondary text): balanced medium-dark warm charcoal (78, 73, 67)
+    */
+    --warm-black-rgb: 250 248 245;
+    --onyx-rgb: 242 239 233;
+    --ivory-rgb: 28 26 23;
+    --muted-rgb: 78 73 67;
   }
 
   .dark {
     --onyx-rgb: 13 13 13;
     --warm-black-rgb: 20 20 20;
     --ivory-rgb: 245 240 232;
-    --muted-rgb: 138 138 138;
+    --muted-rgb: 156 156 156;
   }
 
   /* Accessibility override: elements with a gold background must always use dark text/icons */
@@ -50,20 +56,7 @@
     background: #e8d49e;
   }
 
-  /* Hide default cursor on desktop/mouse devices to support custom Cursor component */
-  @media (pointer: fine) {
-    body,
-    a,
-    button,
-    input,
-    select,
-    textarea,
-    iframe,
-    [role="button"] {
-      cursor: none !important;
-    }
-  }
-
+  /* Standard native cursor behaviour restored */
   html {
     scroll-behavior: smooth;
   }
@@ -79,7 +72,7 @@
   }
 
   .section-pad {
-    @apply py-24 md:py-32 lg:py-40;
+    @apply py-16 md:py-20 lg:py-24;
   }
 
   .eyebrow {

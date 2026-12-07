@@ -27,7 +27,7 @@ export const NewSubscriberEmail = ({
         <Container style={container}>
           <Heading style={h1}>New Subscriber Alert</Heading>
           <Text style={text}>
-            You have a new subscriber to the Avaat Design newsletter.
+            You have a new subscriber to the Anubhuti Agnihotri newsletter.
           </Text>
 
           <Text style={details}>
@@ -38,8 +38,8 @@ export const NewSubscriberEmail = ({
           <Hr style={hr} />
 
           <Text style={footer}>
-            Automated notification from Avaat Design CRM. <br />
-            Manage subscribers in your <a href="https://avaat.design/admin/newsletter" style={link}>Admin Dashboard</a>.
+            Automated notification from Anubhuti Agnihotri CRM. <br />
+            Manage subscribers in your <a href="https://anubhutiagnihotri.com/admin/newsletter" style={link}>Admin Dashboard</a>.
           </Text>
         </Container>
       </Body>

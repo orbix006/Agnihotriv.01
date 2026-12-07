@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getUser, getUserRole } from '@/lib/auth';
+import { getAuthContext } from '@/lib/rbac';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 
 export default async function Layout({
@@ -7,16 +7,14 @@ export default async function Layout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getUser();
-  if (!user) {
+  const ctx = await getAuthContext();
+  if (!ctx) {
     redirect('/auth/login');
   }
 
-  const role = await getUserRole();
-  if (role !== 'admin' && role !== 'super_admin') {
+  if (ctx.role !== 'admin') {
     redirect('/');
   }
 
   return <AdminLayout>{children}</AdminLayout>;
 }
-

@@ -165,7 +165,7 @@ const mapPublishedProject = (row: any): PublishedProject => {
 const mapBlogPost = (row: any): BlogPost => {
   const authorObj: BlogAuthor = {
     id: row.author_id || '',
-    name: row.author_name || 'AVAAT Editorial',
+    name: row.author_name || 'Anubhuti Editorial',
     avatar: null,
     bio: null,
     role: null,

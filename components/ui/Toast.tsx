@@ -75,7 +75,10 @@ function ToastContainer({ toasts, dismiss }: { toasts: Toast[]; dismiss: (_id: s
   );
 }
 
-function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }) {
+const ToastCard = React.forwardRef<
+  HTMLDivElement,
+  { toast: Toast; onDismiss: () => void }
+>(function ToastCard({ toast, onDismiss }, ref) {
   const { message, type } = toast;
 
   const Icon = {
@@ -101,6 +104,7 @@ function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
 
   return (
     <motion.div
+      ref={ref}
       layout
       initial={{ opacity: 0, y: 50, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -123,4 +127,4 @@ function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
       )}
     </motion.div>
   );
-}
+});

@@ -1,135 +1,140 @@
 'use server';
 
 import { createServerClient } from '../supabase/server';
-import { format, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, startOfDay, endOfDay } from 'date-fns';
+import { requireAdmin } from '../rbac';
+import {
+  format,
+  subMonths,
+  subDays,
+  startOfMonth,
+  endOfMonth,
+  eachDayOfInterval,
+  startOfDay,
+  endOfDay,
+} from 'date-fns';
 
 export async function fetchDashboardData() {
+  await requireAdmin();
   const supabase = createServerClient();
 
-  // 1. Fetch total counts
-  const [
-    { count: totalVisitorsCount, error: visitorsError },
-    { count: totalLeadsCount, error: leadsError },
-    { count: totalUsersCount, error: usersError },
-    { count: totalProjectsCount, error: projectsError },
-    { count: publishedProjectsCount, error: publishedProjectsError }
-  ] = await Promise.all([
-    supabase.from('page_views').select('*', { count: 'exact', head: true }),
-    supabase.from('consultation_requests').select('*', { count: 'exact', head: true }),
-    supabase.from('profiles').select('*', { count: 'exact', head: true }),
-    supabase.from('projects').select('*', { count: 'exact', head: true }),
-    supabase.from('projects').select('*', { count: 'exact', head: true }).eq('status', 'published')
-  ]);
-
-  if (visitorsError) console.error('Error fetching visitors count:', visitorsError);
-  if (leadsError) console.error('Error fetching leads count:', leadsError);
-  if (usersError) console.error('Error fetching users count:', usersError);
-  if (projectsError) console.error('Error fetching projects count:', projectsError);
-  if (publishedProjectsError) console.error('Error fetching published projects count:', publishedProjectsError);
-
-  const totalVisitors = totalVisitorsCount || 0;
-  const totalLeads = totalLeadsCount || 0;
-  const totalUsers = totalUsersCount || 0;
-  const totalProjects = totalProjectsCount || 0;
-  const publishedProjects = publishedProjectsCount || 0;
-
-  // 2. Fetch data for charts
   const now = new Date();
   const currentMonthStart = startOfMonth(now);
   const currentMonthEnd = endOfMonth(now);
-  const sixMonthsAgo = startOfMonth(subMonths(now, 5));
 
-  // Fetch page views for the last 6 months
-  const { data: pageViewsRaw, error: pageViewsError } = await supabase
-    .from('page_views')
-    .select('created_at')
-    .gte('created_at', sixMonthsAgo.toISOString());
+  // 1. Call schema.txt admin_dashboard_metrics() RPC
+  const { data: rpcMetrics } = await (supabase as any).rpc('admin_dashboard_metrics');
+  const m = Array.isArray(rpcMetrics) ? rpcMetrics[0] : rpcMetrics || {};
 
-  if (pageViewsError) console.error('Error fetching page views for chart:', pageViewsError);
+  // 2. Call schema.txt admin_traffic_series() for daily, 6 months, and yearly
+  const [
+    { data: dailyRaw },
+    { data: sixMonthRaw },
+    { data: yearlyRaw },
+    { count: totalLeadsCount },
+    { count: totalUsersCount },
+    { count: totalEventsCount },
+    { data: leadsRaw },
+    { data: usersRaw },
+  ] = await Promise.all([
+    (supabase as any).rpc('admin_traffic_series', { p_days: 30 }),
+    (supabase as any).rpc('admin_traffic_series', { p_days: 180 }),
+    (supabase as any).rpc('admin_traffic_series', { p_days: 365 }),
+    (supabase.from('leads' as any) as any).select('*', { count: 'exact', head: true }).is('deleted_at', null),
+    (supabase.from('profiles' as any) as any).select('*', { count: 'exact', head: true }),
+    (supabase.from('events' as any) as any).select('*', { count: 'exact', head: true }).is('deleted_at', null),
+    (supabase.from('leads' as any) as any)
+      .select('created_at')
+      .is('deleted_at', null)
+      .gte('created_at', currentMonthStart.toISOString())
+      .lte('created_at', currentMonthEnd.toISOString()),
+    (supabase.from('profiles' as any) as any)
+      .select('created_at')
+      .gte('created_at', currentMonthStart.toISOString())
+      .lte('created_at', currentMonthEnd.toISOString()),
+  ]);
 
-  // Fetch leads this month
-  const { data: leadsRaw, error: leadsFetchError } = await supabase
-    .from('consultation_requests')
-    .select('created_at')
-    .gte('created_at', currentMonthStart.toISOString())
-    .lte('created_at', currentMonthEnd.toISOString());
+  const mapSeries = (rows: any[] | null) =>
+    (rows || []).map((r) => ({
+      name: r.day ? format(new Date(r.day), 'dd MMM') : r.label || '',
+      visitors: Number(r.unique_visitors ?? r.visitors ?? 0),
+      pageViews: Number(r.page_views ?? 0),
+    }));
 
-  if (leadsFetchError) console.error('Error fetching leads for chart:', leadsFetchError);
+  const dailyVisitors =
+    dailyRaw && dailyRaw.length > 0
+      ? mapSeries(dailyRaw)
+      : eachDayOfInterval({ start: startOfDay(subDays(now, 29)), end: now }).map((d) => ({
+          name: format(d, 'dd MMM'),
+          visitors: 0,
+          pageViews: 0,
+        }));
 
-  // Fetch new users this month
-  const { data: usersRaw, error: usersFetchError } = await supabase
-    .from('profiles')
-    .select('created_at')
-    .gte('created_at', currentMonthStart.toISOString())
-    .lte('created_at', currentMonthEnd.toISOString());
+  const monthlyVisitors =
+    sixMonthRaw && sixMonthRaw.length > 0
+      ? mapSeries(sixMonthRaw)
+      : Array.from({ length: 6 }, (_, i) => ({
+          name: format(subMonths(now, 5 - i), 'MMM yyyy'),
+          visitors: 0,
+          pageViews: 0,
+        }));
 
-  if (usersFetchError) console.error('Error fetching new users for chart:', usersFetchError);
+  const yearlyVisitors =
+    yearlyRaw && yearlyRaw.length > 0
+      ? mapSeries(yearlyRaw)
+      : Array.from({ length: 12 }, (_, i) => ({
+          name: format(subMonths(now, 11 - i), 'MMM yy'),
+          visitors: 0,
+          pageViews: 0,
+        }));
 
-  const pageViews = (pageViewsRaw as any[]) || [];
-  const leadsThisMonthData = (leadsRaw as any[]) || [];
-  const usersThisMonthData = (usersRaw as any[]) || [];
-
-  // Monthly Visitors Chart (last 6 months)
-  const monthlyVisitors = [];
-  for (let i = 5; i >= 0; i--) {
-    const monthDate = subMonths(now, i);
-    const mStart = startOfMonth(monthDate);
-    const mEnd = endOfMonth(monthDate);
-    const count = pageViews.filter(v => {
-      const d = new Date(v.created_at);
-      return d >= mStart && d <= mEnd;
-    }).length;
-    
-    monthlyVisitors.push({
-      name: format(monthDate, 'MMM'),
-      visitors: count
-    });
-  }
-
-  // Days interval for the current month up to today
+  const leadsThisMonthData = (leadsRaw as { created_at: string }[]) || [];
+  const usersThisMonthData = (usersRaw as { created_at: string }[]) || [];
   const daysInMonth = eachDayOfInterval({ start: currentMonthStart, end: now });
 
-  // Leads This Month (daily breakdown)
-  const leadsThisMonth = daysInMonth.map(day => {
+  const leadsThisMonth = daysInMonth.map((day) => {
     const dayStart = startOfDay(day);
     const dayEnd = endOfDay(day);
-    const count = leadsThisMonthData.filter(l => {
-      const d = new Date(l.created_at);
-      return d >= dayStart && d <= dayEnd;
-    }).length;
     return {
       name: format(day, 'dd MMM'),
-      leads: count
+      leads: leadsThisMonthData.filter((l) => {
+        const d = new Date(l.created_at);
+        return d >= dayStart && d <= dayEnd;
+      }).length,
     };
   });
 
-  // New Users This Month (daily breakdown)
-  const newUsersThisMonth = daysInMonth.map(day => {
+  const newUsersThisMonth = daysInMonth.map((day) => {
     const dayStart = startOfDay(day);
     const dayEnd = endOfDay(day);
-    const count = usersThisMonthData.filter(u => {
-      const d = new Date(u.created_at);
-      return d >= dayStart && d <= dayEnd;
-    }).length;
     return {
       name: format(day, 'dd MMM'),
-      users: count
+      users: usersThisMonthData.filter((u) => {
+        const d = new Date(u.created_at);
+        return d >= dayStart && d <= dayEnd;
+      }).length,
     };
   });
 
   return {
     metrics: {
-      totalVisitors,
-      totalLeads,
-      totalUsers,
-      totalProjects,
-      publishedProjects
+      totalVisitors: Number(m.lifetime_visitors ?? m.total_visitors ?? 0),
+      totalPageViews: Number(m.total_page_views ?? 0),
+      visitorsToday: Number(m.visitors_today ?? 0),
+      visitorsThisMonth: Number(m.visitors_30d ?? m.visitors_month ?? 0),
+      visitorsSixMonths: Number(m.visitors_180d ?? m.visitors_6m ?? 0),
+      visitorsThisYear: Number(m.visitors_365d ?? m.visitors_year ?? 0),
+      totalUsers: totalUsersCount || 0,
+      totalLeads: totalLeadsCount || 0,
+      totalEvents: totalEventsCount || 0,
+      totalProjects: 0,
+      publishedProjects: 0,
     },
     charts: {
+      dailyVisitors,
       monthlyVisitors,
+      yearlyVisitors,
       leadsThisMonth,
-      newUsersThisMonth
-    }
+      newUsersThisMonth,
+    },
   };
 }
-

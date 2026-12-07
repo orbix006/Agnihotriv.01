@@ -1,248 +1,195 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 
 export function AuthShowcase() {
   return (
-    <div className="hidden lg:flex lg:w-[55%] relative flex-col justify-between p-16 overflow-hidden border-r border-[#262626] bg-[#0F0F10]">
-      {/* Background Decorative Grid */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f1f22_1px,transparent_1px),linear-gradient(to_bottom,#1f1f22_1px,transparent_1px)] bg-[size:5rem_5rem] opacity-35 pointer-events-none" />
+    <div className="hidden lg:flex lg:w-[55%] relative flex-col justify-between p-14 xl:p-16 overflow-hidden border-r border-gold/15 bg-warm-black">
+      {/* Background Ambient Glows */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(212,175,55,0.06)_0%,transparent_60%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_80%,rgba(212,175,55,0.03)_0%,transparent_60%)] pointer-events-none" />
 
-      {/* Floating Premium Gradient Lighting & Blobs */}
+      {/* Floating Premium Ambient Lighting */}
       <motion.div
         animate={{
-          x: [0, 50, -30, 0],
-          y: [0, -50, 40, 0],
-          scale: [1, 1.15, 0.9, 1],
+          x: [0, 40, -20, 0],
+          y: [0, -30, 30, 0],
+          scale: [1, 1.1, 0.95, 1],
         }}
         transition={{
           repeat: Infinity,
-          duration: 20,
+          duration: 18,
           ease: 'easeInOut',
         }}
-        className="absolute -top-32 -left-32 w-[550px] h-[550px] rounded-full bg-gradient-to-br from-[#D4AF37]/15 to-transparent blur-[120px] pointer-events-none"
+        className="absolute -top-32 -left-32 w-[500px] h-[500px] rounded-full bg-gold/10 blur-[130px] pointer-events-none"
       />
 
       <motion.div
         animate={{
-          x: [0, -60, 40, 0],
-          y: [0, 40, -50, 0],
-          scale: [1, 0.9, 1.1, 1],
+          x: [0, -40, 30, 0],
+          y: [0, 30, -40, 0],
+          scale: [1, 0.95, 1.08, 1],
         }}
         transition={{
           repeat: Infinity,
-          duration: 25,
+          duration: 22,
           ease: 'easeInOut',
         }}
-        className="absolute -bottom-40 -right-20 w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-[#E6C26E]/10 to-transparent blur-[140px] pointer-events-none"
+        className="absolute -bottom-40 -right-20 w-[550px] h-[550px] rounded-full bg-gold/5 blur-[140px] pointer-events-none"
       />
 
       {/* Brand Header */}
-      <div className="z-10 flex items-center gap-3">
-        <Image
-          src="/images/logo.png"
-          alt="Avaat Design Logo"
-          width={40}
-          height={40}
-          className="h-10 w-auto object-contain"
-          priority
-        />
-        <span className="font-cormorant text-xl tracking-wider text-ivory font-semibold uppercase">
-          Avaat Design
-        </span>
+      <div className="z-10">
+        <Link href="/" className="inline-block group focus:outline-none" aria-label="Anubhuti Agnihotri Home">
+          <span className="font-cormorant text-2xl tracking-[0.2em] uppercase text-ivory font-light group-hover:text-gold transition-colors duration-300">
+            Anubhuti <span className="font-normal italic text-gold">Agnihotri</span>
+          </span>
+          <p className="font-jost text-[10px] tracking-[0.3em] uppercase text-muted mt-1 font-light">
+            Classical Pianist &bull; Performing Artist
+          </p>
+        </Link>
       </div>
 
-      {/* Core Architectural Text & Floating Glass Cards */}
-      <div className="my-auto z-10 space-y-16">
+      {/* Core Classical Music Headline & Visual Composition */}
+      <div className="my-auto z-10 space-y-12">
         
         {/* Headline & Body */}
-        <div className="space-y-8 max-w-2xl">
+        <div className="space-y-6 max-w-xl">
           <motion.div
             initial={{ opacity: 0, scaleX: 0 }}
             animate={{ opacity: 1, scaleX: 1 }}
             transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-            className="h-[1px] w-32 bg-gradient-to-r from-[#D4AF37] to-transparent origin-left"
+            className="h-[1px] w-24 bg-gradient-to-r from-gold to-transparent origin-left"
           />
           <motion.h1
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 25 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="font-cormorant text-7xl font-bold text-[#F5EFE6] leading-[1.1]"
+            transition={{ duration: 0.9, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            className="font-cormorant text-6xl xl:text-7xl font-light text-ivory leading-[1.1] tracking-tight"
           >
-            Designing Spaces <br />
-            <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#E6C26E] via-[#D4AF37] to-[#E6C26E] animate-pulse">
-              That Tell Stories.
+            Where Music <br />
+            <span className="font-normal italic text-gold">
+              Meets Emotion.
             </span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="text-base text-[#F5EFE6]/70 max-w-md font-jost leading-relaxed"
+            transition={{ duration: 0.9, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            className="text-sm xl:text-base text-muted font-jost font-light leading-relaxed max-w-lg"
           >
-            Avaat Design creates timeless interior and architectural experiences that blend luxury, functionality, and thoughtful craftsmanship.
+            Anubhuti Agnihotri brings classical artistry and expressive performances to distinguished stages, creating moments that resonate beyond the music.
           </motion.p>
         </div>
 
-        {/* Editorial Architectural Wireframe & Light Streak Visuals */}
-        <div className="relative w-full h-[400px] flex items-center justify-center overflow-hidden">
-          {/* Depth Radial Glow */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,0.05)_0%,transparent_75%)] pointer-events-none" />
+        {/* Minimalist Piano & Musical Rhythm Composition (Replaces architectural blueprints) */}
+        <div className="relative w-full h-[280px] xl:h-[320px] flex items-center justify-center overflow-hidden">
+          
+          {/* Subtle Stave Lines (Staff) in warm gold opacity */}
+          <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 flex flex-col justify-between h-20 opacity-20 pointer-events-none">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="w-full h-px bg-gold/40" />
+            ))}
+          </div>
 
-          {/* Premium Ambient Light Streaks */}
-          {/* Streak 1: Diagonal scan */}
-          <motion.div
-            animate={{
-              x: [-300, 300],
-              y: [-150, 150],
-              opacity: [0, 0.4, 0.6, 0.4, 0],
-            }}
-            transition={{
-              repeat: Infinity,
-              duration: 12,
-              ease: 'easeInOut',
-            }}
-            className="absolute w-[450px] h-[1px] bg-gradient-to-r from-transparent via-[#E6C26E]/40 to-transparent rotate-[-25deg] blur-[1px] pointer-events-none"
-          />
+          {/* Flowing Musical Harmonic Wave Lines */}
+          <svg className="w-full h-full text-gold pointer-events-none" viewBox="0 0 600 240" fill="none">
+            {/* Primary Soundwave / Harmonic resonance curve */}
+            <motion.path
+              d="M 20 120 C 120 40, 200 200, 300 120 C 400 40, 480 200, 580 120"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeOpacity="0.45"
+              animate={{
+                d: [
+                  "M 20 120 C 120 40, 200 200, 300 120 C 400 40, 480 200, 580 120",
+                  "M 20 120 C 120 180, 200 60, 300 120 C 400 180, 480 60, 580 120",
+                  "M 20 120 C 120 40, 200 200, 300 120 C 400 40, 480 200, 580 120",
+                ],
+              }}
+              transition={{
+                duration: 12,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            />
 
-          {/* Streak 2: Subtle Horizontal scan */}
-          <motion.div
-            animate={{
-              x: [250, -250],
-              opacity: [0, 0.3, 0.5, 0.3, 0],
-            }}
-            transition={{
-              repeat: Infinity,
-              duration: 15,
-              ease: 'easeInOut',
-              delay: 2,
-            }}
-            className="absolute bottom-24 w-[350px] h-[1.5px] bg-gradient-to-r from-transparent via-[#D4AF37]/35 to-transparent blur-[2px] pointer-events-none"
-          />
+            {/* Secondary gentle overtone curve */}
+            <motion.path
+              d="M 20 120 C 150 170, 240 70, 330 130 C 420 180, 500 80, 580 120"
+              stroke="currentColor"
+              strokeWidth="0.8"
+              strokeOpacity="0.25"
+              strokeDasharray="4 4"
+              animate={{
+                d: [
+                  "M 20 120 C 150 170, 240 70, 330 130 C 420 180, 500 80, 580 120",
+                  "M 20 120 C 150 70, 240 170, 330 110 C 420 60, 500 160, 580 120",
+                  "M 20 120 C 150 170, 240 70, 330 130 C 420 180, 500 80, 580 120",
+                ],
+              }}
+              transition={{
+                duration: 16,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            />
+          </svg>
 
-          {/* Streak 3: Vertical soft ambient glow bar */}
-          <motion.div
-            animate={{
-              y: [-100, 150],
-              opacity: [0.1, 0.3, 0.1],
-            }}
-            transition={{
-              repeat: Infinity,
-              duration: 18,
-              ease: 'easeInOut',
-            }}
-            className="absolute left-1/3 w-[80px] h-[300px] bg-gradient-to-b from-[#D4AF37]/5 to-transparent blur-[40px] pointer-events-none"
-          />
+          {/* Minimalist Piano Keys Graphic Composition (Artistic, restrained) */}
+          <div className="absolute bottom-6 flex items-end justify-center gap-1.5 opacity-65">
+            {[32, 48, 64, 40, 56, 72, 48, 36, 60, 80, 68, 52, 40, 58, 44, 30].map((height, i) => (
+              <motion.div
+                key={i}
+                className="w-1.5 rounded-full bg-gradient-to-t from-gold/30 via-gold/70 to-ivory"
+                style={{ height }}
+                animate={{
+                  scaleY: [1, 1.25, 0.85, 1],
+                  opacity: [0.35, 0.8, 0.45, 0.35],
+                }}
+                transition={{
+                  duration: 2.4 + (i % 5) * 0.4,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                  delay: i * 0.12,
+                }}
+              />
+            ))}
+          </div>
 
-          {/* Premium Floating Particles for depth */}
+          {/* Floating Golden Musical Dust / Resonant particles */}
           {[...Array(6)].map((_, i) => (
             <motion.div
               key={i}
-              className="absolute w-1 h-1 rounded-full bg-[#E6C26E]"
+              className="absolute w-1 h-1 rounded-full bg-gold"
               style={{
-                left: `${15 + i * 15}%`,
-                top: `${20 + (i % 3) * 25}%`,
-                opacity: 0.15 + (i % 3) * 0.1,
+                left: `${15 + i * 14}%`,
+                top: `${25 + (i % 3) * 20}%`,
+                opacity: 0.3,
                 filter: 'blur(0.5px)',
               }}
               animate={{
-                y: [0, -40, 0],
-                x: [0, (i % 2 === 0 ? 15 : -15), 0],
-                scale: [1, 1.4, 1],
+                y: [0, -28, 0],
+                x: [0, i % 2 === 0 ? 10 : -10, 0],
+                opacity: [0.15, 0.6, 0.15],
               }}
               transition={{
-                duration: 8 + i * 2,
+                duration: 6 + i * 1.5,
                 repeat: Infinity,
                 ease: 'easeInOut',
-                delay: i * 0.5,
+                delay: i * 0.4,
               }}
             />
           ))}
 
-          {/* Main Architectural Wireframe Vector Plan (SVG) */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.8, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full h-full flex items-center justify-center z-10"
-          >
-            {/* Minimal Parallax / Drift wrapper */}
-            <motion.div
-              animate={{
-                y: [0, -10, 0],
-                rotate: [0, 0.5, 0],
-              }}
-              transition={{
-                duration: 25,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              className="w-11/12 h-5/6 relative flex items-center justify-center"
-            >
-              <svg className="w-full h-full text-[#D4AF37]/15 stroke-1" viewBox="0 0 400 240" fill="none">
-                {/* Clean Blueprint Axis & Coordinate Lines */}
-                <line x1="40" y1="120" x2="360" y2="120" stroke="currentColor" strokeWidth="0.5" strokeDasharray="3 3" opacity="0.6" />
-                <line x1="200" y1="20" x2="200" y2="220" stroke="currentColor" strokeWidth="0.5" strokeDasharray="3 3" opacity="0.6" />
-                
-                {/* Perspective Convergence Guide Lines */}
-                <line x1="40" y1="40" x2="360" y2="200" stroke="currentColor" strokeWidth="0.5" opacity="0.4" />
-                <line x1="40" y1="200" x2="360" y2="40" stroke="currentColor" strokeWidth="0.5" opacity="0.4" />
-                
-                {/* Structural Grid Details (Boxes / Perspective Projection) */}
-                <rect x="80" y="50" width="240" height="140" stroke="currentColor" strokeWidth="0.75" opacity="0.7" />
-                
-                {/* Intersecting geometrical planes */}
-                <motion.polygon 
-                  points="120,70 280,70 300,100 100,100" 
-                  stroke="currentColor" 
-                  strokeWidth="0.5" 
-                  opacity="0.3"
-                  animate={{ opacity: [0.2, 0.4, 0.2] }}
-                  transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-                />
-                
-                <motion.polygon 
-                  points="100,140 300,140 280,170 120,170" 
-                  stroke="currentColor" 
-                  strokeWidth="0.5" 
-                  opacity="0.3"
-                  animate={{ opacity: [0.4, 0.2, 0.4] }}
-                  transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-                />
-
-                {/* Concentric proportion circles */}
-                <circle cx="200" cy="120" r="65" stroke="currentColor" strokeWidth="0.5" strokeDasharray="4 4" opacity="0.5" />
-                <circle cx="200" cy="120" r="40" stroke="currentColor" strokeWidth="0.5" opacity="0.3" />
-                
-                {/* Focus/alignment marks (crosshairs) */}
-                <circle cx="200" cy="120" r="2" fill="currentColor" opacity="0.8" />
-                <circle cx="100" cy="100" r="1.5" fill="currentColor" opacity="0.6" />
-                <circle cx="300" cy="140" r="1.5" fill="currentColor" opacity="0.6" />
-                
-                {/* Technical dimension markers */}
-                <line x1="80" y1="38" x2="320" y2="38" stroke="currentColor" strokeWidth="0.5" opacity="0.5" />
-                <line x1="80" y1="34" x2="80" y2="42" stroke="currentColor" strokeWidth="0.5" opacity="0.5" />
-                <line x1="320" y1="34" x2="320" y2="42" stroke="currentColor" strokeWidth="0.5" opacity="0.5" />
-                
-                {/* Golden spiral approximation segment */}
-                <motion.path 
-                  d="M200,120 A 5,5 0 0,0 200,125 A 10,10 0 0,0 210,120 A 20,20 0 0,0 200,100 A 40,40 0 0,0 160,120 A 80,80 0 0,0 200,200 A 160,160 0 0,0 360,120"
-                  stroke="#E6C26E" 
-                  strokeWidth="0.5" 
-                  opacity="0.25"
-                  strokeDasharray="2 2"
-                />
-              </svg>
-            </motion.div>
-          </motion.div>
         </div>
       </div>
 
       {/* Footer copyright */}
-      <div className="z-10 text-[11px] text-[#F5EFE6]/30 tracking-wider">
-        <span>© {new Date().getFullYear()} Avaat Design.</span>
+      <div className="z-10 text-[11px] text-muted/50 tracking-wider font-light">
+        <span>&copy; {new Date().getFullYear()} Anubhuti Agnihotri. All rights reserved.</span>
       </div>
     </div>
   );

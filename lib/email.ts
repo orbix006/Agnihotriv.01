@@ -4,8 +4,8 @@ import * as React from 'react';
 const resend = new Resend(process.env.RESEND_API_KEY || 're_dummy_key');
 
 // Default sender and recipient (should be configured in .env)
-const DEFAULT_FROM = process.env.SYSTEM_EMAIL_FROM || 'notifications@avaat.in';
-const DEFAULT_TO = process.env.ADMIN_EMAIL_TO || 'admin@avaat.in';
+const DEFAULT_FROM = process.env.SYSTEM_EMAIL_FROM || 'notifications@anubhutiagnihotri.com';
+const DEFAULT_TO = process.env.ADMIN_EMAIL_TO || 'Anubhuti.agnihotri1@gmail.com';
 
 export async function sendAdminNotification(subject: string, template: React.ReactElement) {
   // If no API key is provided in dev, we just log and skip to prevent crashes
@@ -18,7 +18,7 @@ export async function sendAdminNotification(subject: string, template: React.Rea
 
   try {
     const { data, error } = await resend.emails.send({
-      from: `AVAAT System <${DEFAULT_FROM}>`,
+      from: `Anubhuti Agnihotri <${DEFAULT_FROM}>`,
       to: [DEFAULT_TO],
       subject: subject,
       react: template,

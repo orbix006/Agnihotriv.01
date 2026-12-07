@@ -1,21 +1,24 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { 
   Bell, 
   Search, 
-  Menu
+  Menu,
+  CheckCheck
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
+import { fetchUnreadLeads, markLeadAsRead, markAllLeadsAsRead, LeadWithUiStatus } from '@/lib/actions/leads';
+import { formatDistanceToNow } from 'date-fns';
 
 const headerTitles: Record<string, string> = {
   '/admin/dashboard': 'Dashboard',
-  '/admin/projects': 'Projects Directory',
-  '/admin/services': 'Studio Services',
-  '/admin/leads': 'Consultation Leads',
+  '/admin/projects': 'Portfolio Management',
+  '/admin/services': 'Events & Offerings',
+  '/admin/leads': 'Leads & Enquiries',
+  '/admin/users': 'Users & Access Control',
 };
 
 interface AdminHeaderProps {
@@ -24,7 +27,38 @@ interface AdminHeaderProps {
 
 export function AdminHeader({ setMobileSidebarOpen }: AdminHeaderProps) {
   const [showNotifications, setShowNotifications] = useState(false);
+  const [unreadLeads, setUnreadLeads] = useState<any[]>([]);
   const pathname = usePathname();
+  const router = useRouter();
+
+  const loadNotifications = useCallback(async () => {
+    try {
+      const res = await fetchUnreadLeads();
+      if (res.success && res.data) {
+        setUnreadLeads(res.data);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    loadNotifications();
+    const interval = setInterval(loadNotifications, 30000);
+    return () => clearInterval(interval);
+  }, [loadNotifications, pathname]);
+
+  const handleNotificationClick = async (leadId: string) => {
+    setShowNotifications(false);
+    await markLeadAsRead(leadId);
+    setUnreadLeads(prev => prev.filter(l => l.id !== leadId));
+    router.push(`/admin/leads?leadId=${leadId}`);
+  };
+
+  const handleMarkAllRead = async () => {
+    await markAllLeadsAsRead();
+    setUnreadLeads([]);
+  };
 
   const activeTitle = headerTitles[pathname] || 'Admin Panel';
 
@@ -33,16 +67,8 @@ export function AdminHeader({ setMobileSidebarOpen }: AdminHeaderProps) {
       {/* Mobile Top bar header */}
       <header className="md:hidden w-full bg-warm-black border-b border-gold/10 px-4 py-3 flex items-center justify-between z-20 relative">
         <div className="flex items-center gap-2.5">
-          <Image
-            src="/images/logo.png"
-            alt="Avaat Design Logo"
-            width={24}
-            height={24}
-            className="h-6 w-auto object-contain"
-            priority
-          />
-          <span className="font-cormorant text-sm tracking-wider text-ivory font-semibold uppercase">
-            Avaat Design
+          <span className="font-cormorant text-sm tracking-wider text-ivory font-light uppercase">
+            Anubhuti <span className="font-normal italic text-gold">Agnihotri</span>
           </span>
           <span className="text-[8px] bg-gold/10 text-gold px-1.5 py-0.5 border border-gold/20 tracking-wider uppercase rounded">Admin</span>
         </div>
@@ -65,7 +91,7 @@ export function AdminHeader({ setMobileSidebarOpen }: AdminHeaderProps) {
           <h1 className="font-cormorant text-2xl font-bold tracking-wide text-ivory transition-all duration-300">
             {activeTitle}
           </h1>
-          <p className="text-[11px] text-muted tracking-wider uppercase">Avaat Design Workspace</p>
+          <p className="text-[11px] text-muted tracking-wider uppercase">Artist Management Portal</p>
         </div>
 
         {/* Right side operational widgets */}
@@ -85,9 +111,14 @@ export function AdminHeader({ setMobileSidebarOpen }: AdminHeaderProps) {
             <button
               onClick={() => setShowNotifications(!showNotifications)}
               className="relative p-2 text-ivory/70 hover:text-gold rounded-full hover:bg-gold/5 transition-all focus:outline-none"
+              aria-label="Notifications"
             >
               <Bell className="w-4.5 h-4.5" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-gold rounded-full ring-2 ring-warm-black animate-pulse" />
+              {unreadLeads.length > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-gold text-onyx text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-warm-black">
+                  {unreadLeads.length > 9 ? '9+' : unreadLeads.length}
+                </span>
+              )}
             </button>
 
             {showNotifications && (
@@ -95,18 +126,47 @@ export function AdminHeader({ setMobileSidebarOpen }: AdminHeaderProps) {
                 <div className="fixed inset-0 z-30" onClick={() => setShowNotifications(false)} />
                 <div className="absolute right-0 mt-3 w-80 bg-warm-black border border-gold/20 rounded-lg shadow-xl py-2 z-40 animate-in fade-in slide-in-from-top-2 duration-150">
                   <div className="px-4 py-2 border-b border-gold/10 flex justify-between items-center">
-                    <span className="text-xs font-semibold text-gold tracking-wider uppercase">Notifications</span>
-                    <span className="text-[10px] bg-gold/10 text-gold px-1.5 py-0.5 rounded">2 New</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-gold tracking-wider uppercase">Notifications</span>
+                      {unreadLeads.length > 0 && (
+                        <span className="text-[10px] bg-gold/10 text-gold px-1.5 py-0.5 rounded">
+                          {unreadLeads.length} New
+                        </span>
+                      )}
+                    </div>
+                    {unreadLeads.length > 0 && (
+                      <button
+                        onClick={handleMarkAllRead}
+                        className="text-[10px] text-muted hover:text-gold flex items-center gap-1 transition-colors"
+                      >
+                        <CheckCheck className="w-3 h-3" />
+                        Mark all read
+                      </button>
+                    )}
                   </div>
-                  <div className="max-h-60 overflow-y-auto divide-y divide-gold/5">
-                    <div className="px-4 py-3 hover:bg-gold/5 transition-colors cursor-pointer">
-                      <p className="text-xs text-ivory font-medium">New lead inquiry from Sarah Jenkins</p>
-                      <p className="text-[10px] text-muted mt-1">10 minutes ago • Projects Consultation</p>
-                    </div>
-                    <div className="px-4 py-3 hover:bg-gold/5 transition-colors cursor-pointer">
-                      <p className="text-xs text-ivory font-medium">Newsletter sign-up: david@arc.io</p>
-                      <p className="text-[10px] text-muted mt-1">2 hours ago • Marketing</p>
-                    </div>
+                  <div className="max-h-64 overflow-y-auto divide-y divide-gold/5">
+                    {unreadLeads.length === 0 ? (
+                      <div className="px-4 py-6 text-center text-xs text-muted">
+                        No unread lead notifications.
+                      </div>
+                    ) : (
+                      unreadLeads.map((lead) => (
+                        <div
+                          key={lead.id}
+                          onClick={() => handleNotificationClick(lead.id)}
+                          className="px-4 py-3 hover:bg-gold/5 transition-colors cursor-pointer"
+                        >
+                          <p className="text-xs text-ivory font-medium">
+                            New enquiry from {lead.name}
+                          </p>
+                          <p className="text-[10px] text-muted mt-1">
+                            {formatDistanceToNow(new Date(lead.created_at), { addSuffix: true })}
+                            {lead.instrument ? ` • ${lead.instrument}` : ''}
+                            {lead.city ? ` • ${lead.city}` : ''}
+                          </p>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               </>

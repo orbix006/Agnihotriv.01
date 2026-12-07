@@ -11,6 +11,21 @@ export async function middleware(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
+  if (!supabaseUrl || !supabaseAnonKey) {
+    console.error(
+      '[MIDDLEWARE] Missing Supabase configuration:',
+      !supabaseUrl ? 'NEXT_PUBLIC_SUPABASE_URL' : '',
+      !supabaseAnonKey ? 'NEXT_PUBLIC_SUPABASE_ANON_KEY' : ''
+    );
+    if (request.nextUrl.pathname.startsWith('/api/admin')) {
+      return NextResponse.json(
+        { error: 'Server configuration error: Supabase credentials missing.' },
+        { status: 500 }
+      );
+    }
+    return response;
+  }
+
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       get(name: string) {

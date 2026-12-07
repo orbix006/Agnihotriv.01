@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://avaat.design';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://anubhutiagnihotri.com';
   return {
     rules: {
       userAgent: '*',

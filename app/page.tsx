@@ -1,70 +1,57 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import nextDynamic from 'next/dynamic';
 import { Navbar } from '@/components/layout/Navbar';
 import { Hero } from '@/components/sections/Hero';
 import { About } from '@/components/sections/About';
-import { Services, ServicesSkeleton } from '@/components/sections/Services';
-import { Portfolio, PortfolioSkeleton } from '@/components/sections/Portfolio';
-import { WhyAvaat } from '@/components/sections/WhyAvaat';
-import { BeforeAfter, BeforeAfterSkeleton } from '@/components/sections/BeforeAfter';
-
+import { PerformancePortfolio } from '@/components/sections/PerformancePortfolio';
+import { EventBookings } from '@/components/sections/EventBookings';
+import { MyJourney } from '@/components/sections/MyJourney';
+import { MilestonesExcellence } from '@/components/sections/MusicalJourney';
+import { Contact } from '@/components/sections/Contact';
 import { Footer } from '@/components/layout/Footer';
-import { getActiveHeroSlides, getSiteSettings } from '@/lib/supabase/queries';
-
-import { ProcessSkeleton, SocialConnectSkeleton } from '@/components/ui/Skeletons';
-
-const Process = nextDynamic(
-  () => import('@/components/sections/Process').then((mod) => mod.Process),
-  {
-    ssr: true,
-    loading: () => <ProcessSkeleton />,
-  }
-);
-
-const SocialConnect = nextDynamic(
-  () => import('@/components/sections/SocialConnect').then((mod) => mod.SocialConnect),
-  {
-    ssr: true,
-    loading: () => <SocialConnectSkeleton />,
-  }
-);
+import { EntryEnquiryModal } from '@/components/ui/EntryEnquiryModal';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'AVAAT Design | Premium Architectural & Interior Design Agency',
+  title: 'Anubhuti Agnihotri | Classical Pianist & Performing Artist',
   description:
-    'AVAAT Design creates refined architectural and interior environments that balance beauty, functionality, and individuality.',
+    'Official portfolio of Anubhuti Agnihotri — Youngest female ATCL-grade classical pianist from Trinity College London. Available for prestigious galas, luxury hotels, and private recitals.',
 };
 
-export default async function Home() {
-  // Fetch active hero slides and settings in parallel on the server
-  const [slides, settings] = await Promise.all([
-    getActiveHeroSlides(),
-    getSiteSettings(),
-  ]);
-
+export default function Home() {
   return (
     <>
+      {/* 1. Header */}
       <Navbar />
-      <Hero slides={slides} settings={settings} />
-      <About />
-      <Suspense fallback={<ServicesSkeleton />}>
-        <Services />
-      </Suspense>
-      <Suspense fallback={<PortfolioSkeleton />}>
-        <Portfolio />
-      </Suspense>
-      <Process />
-      <WhyAvaat />
-      <Suspense fallback={<BeforeAfterSkeleton />}>
-        <BeforeAfter />
-      </Suspense>
+      
+      <main>
+        {/* 2. Hero Section */}
+        <Hero />
 
-      <SocialConnect />
+        {/* 3. About Me */}
+        <About />
+
+        {/* 4. Portfolio / Performances */}
+        <PerformancePortfolio />
+
+        {/* 5. Events */}
+        <EventBookings />
+
+        {/* 6. My Journey */}
+        <MyJourney />
+
+        {/* 7. Milestones & Excellence */}
+        <MilestonesExcellence />
+
+        {/* 8. Booking Enquiry Form / Contact Us */}
+        <Contact />
+      </main>
+
+      {/* 9. Footer */}
       <Footer />
+
+      {/* Website Entry Pop-Up Enquiry Modal */}
+      <EntryEnquiryModal />
     </>
   );
 }
-

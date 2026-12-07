@@ -3,13 +3,12 @@
 import React, { Suspense, useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
 import { signIn } from '@/lib/auth';
-import { Mail, Lock, Eye, EyeOff, Loader2, ArrowRight, ShieldAlert } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Loader2, ArrowRight, ShieldAlert, ArrowLeft } from 'lucide-react';
 import { AuthShowcase } from '@/components/auth/AuthShowcase';
 import { useToast } from '@/components/ui/Toast';
 
@@ -28,6 +27,15 @@ function LoginForm() {
 
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  // Safe back navigation handler (falls back to homepage '/' if history is shallow)
+  const handleBackNavigation = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1 && document.referrer) {
+      router.back();
+    } else {
+      router.push('/');
+    }
+  };
 
   const {
     register,
@@ -88,6 +96,19 @@ function LoginForm() {
 
   return (
     <div className="min-h-screen w-full flex bg-[#FDFBF7] dark:bg-[#0F0F10] text-[#141417] dark:text-[#F5EFE6] font-jost overflow-hidden relative transition-colors duration-500">
+      {/* Elegant Floating Back Button in top-left */}
+      <div className="absolute top-6 left-6 z-30">
+        <button
+          onClick={handleBackNavigation}
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-warm-black/80 hover:bg-gold/15 border border-gold/25 hover:border-gold text-ivory/80 hover:text-gold transition-all duration-300 text-xs font-jost tracking-wider uppercase backdrop-blur-md shadow-lg group focus:outline-none"
+          aria-label="Back to website"
+        >
+          <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform duration-300" />
+          <span className="hidden sm:inline font-light">Back to Website</span>
+          <span className="sm:hidden font-light">Back</span>
+        </button>
+      </div>
+
       {/* Reusable Luxury Showcase Column (55% Split) */}
       <AuthShowcase />
 
@@ -107,16 +128,8 @@ function LoginForm() {
           {/* Logo / Header */}
           <div className="text-center pb-6 border-b border-[#F0EFEA] dark:border-[#262626] mb-8">
             <motion.div variants={itemVariants} className="flex justify-center items-center gap-3 mb-3">
-              <Image
-                src="/images/logo.png"
-                alt="Avaat Design Logo"
-                width={40}
-                height={40}
-                className="h-10 w-auto object-contain"
-                priority
-              />
-              <span className="font-cormorant text-xl tracking-wider text-[#141417] dark:text-[#F5EFE6] font-semibold uppercase">
-                Avaat Design
+              <span className="font-cormorant text-xl tracking-[0.2em] text-[#141417] dark:text-[#F5EFE6] font-light uppercase">
+                Anubhuti <span className="font-normal italic text-gold">Agnihotri</span>
               </span>
               <span className="text-[8px] bg-[#D4AF37]/10 text-[#D4AF37] px-1.5 py-0.5 border border-[#D4AF37]/25 tracking-widest uppercase rounded">Studio</span>
             </motion.div>
@@ -124,7 +137,7 @@ function LoginForm() {
               Login
             </motion.h2>
             <motion.p variants={itemVariants} className="text-xs text-muted/80 dark:text-[#F5EFE6]/60 mt-1.5 font-jost">
-              Welcome back to Avaat Design.
+              Welcome back. Sign in to your account.
             </motion.p>
           </div>
 

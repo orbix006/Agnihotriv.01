@@ -1,126 +1,148 @@
 'use client';
 
+import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Instagram, MessageCircle, MapPin, Mail } from 'lucide-react';
-import { NAV_LINKS } from '@/lib/constants/navigation';
+import { Instagram, Facebook, MessageCircle, Mail } from 'lucide-react';
+import { SITE_CONFIG } from '@/lib/constants/site';
+
+// Clean, minimal custom X icon matching outline aesthetics
+function XIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="currentColor"
+      className={className}
+    >
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+const FOOTER_NAV_LINKS = [
+  { label: 'Home', href: '/#' },
+  { label: 'About Us', href: '/#about' },
+  { label: 'Portfolio', href: '/#portfolio' },
+  { label: 'Contact Us', href: '/#contact' },
+];
 
 export function Footer() {
   return (
-    <footer className="bg-onyx border-t border-gold/10">
-      {/* Large wordmark banner */}
-      <div className="border-b border-gold/10 overflow-hidden py-10">
-        <p className="font-cormorant text-[8rem] md:text-[12rem] lg:text-[16rem] text-gold/5 leading-none text-center tracking-[0.2em] select-none whitespace-nowrap">
-          AVAAT
-        </p>
-      </div>
+    <footer className="bg-onyx border-t border-gold/15 pt-16 pb-12 relative overflow-hidden">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+        {/* Main Grid: Left side (Branding, Description, Socials) & Right side (Navigation Links & Email) */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-16 pb-14">
 
-      {/* Main grid */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-24">
-          {/* Brand Column */}
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <Image
-                  src="/images/logo.png"
-                  alt="Avaat Design Logo"
-                  width={40}
-                  height={40}
-                  className="h-10 w-auto object-contain"
-                />
-                <span className="font-cormorant text-xl tracking-wider text-ivory font-semibold uppercase">
-                  Avaat Design
-                </span>
-              </div>
-              <p className="font-jost text-sm text-muted leading-relaxed mt-1 max-w-md">
-                Avaat Design is an interior design and architecture studio creating thoughtful spaces that blend functionality, aesthetics, and timeless design.
-              </p>
-            </div>
-            
-            {/* Social Icons */}
-            <div className="flex gap-5 mt-2">
-              {[
-                { 
-                  href: 'https://www.instagram.com/avaatdesigns/', 
-                  Icon: Instagram, 
-                  label: 'Instagram' 
-                },
-                { 
-                  href: 'https://wa.me/917976267147', 
-                  Icon: MessageCircle, 
-                  label: 'WhatsApp' 
-                },
-                { 
-                  href: 'https://www.google.com/maps/place/AVAAT+-+Designs/@26.2434387,72.9837706,17z/data=!3m1!4b1!4m6!3m5!1s0x39418face511eb55:0xf766215a1c449db5!8m2!3d26.2434387!4d72.9837706!16s%2Fg%2F11jkyfnkw5?entry=ttu&g_ep=EgoyMDI2MDYxMy4wIKXMDSoASAFQAw%3D%3D', 
-                  Icon: MapPin, 
-                  label: 'Google Maps' 
-                },
-              ].map(({ href, Icon, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="text-muted hover:text-gold transition-colors duration-300"
-                >
-                  <Icon className="w-5 h-5" />
-                </a>
-              ))}
-            </div>
-          </div>
+          {/* LEFT SIDE: Brand Name, Tagline/Description, Social & Communication Icons */}
+          <div className="md:col-span-7 lg:col-span-8 flex flex-col items-start text-left">
+            {/* Artist Brand / Logo */}
+            <Link
+              href="/"
+              className="group inline-block focus:outline-none mb-3"
+              aria-label="Anubhuti Agnihotri Home"
+            >
+              <span className="font-cormorant text-2xl sm:text-3xl tracking-[0.2em] uppercase text-ivory font-light group-hover:text-gold transition-colors duration-300">
+                Anubhuti <span className="font-normal italic text-gold">Agnihotri</span>
+              </span>
+            </Link>
 
-          {/* Company Column */}
-          <div>
-            <h4 className="font-jost text-[10px] tracking-[0.25em] uppercase text-muted mb-7">
-              Company
-            </h4>
-            <ul className="space-y-3.5">
-              {NAV_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="font-jost text-sm text-muted/75 hover:text-gold transition-colors duration-300"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8">
+            {/* Short descriptive text */}
+            <p className="font-jost text-xs sm:text-sm text-muted font-light leading-relaxed max-w-md mb-8">
+              {SITE_CONFIG.description}
+            </p>
+
+            {/* Social Media & Communication Icons */}
+            <div className="flex items-center gap-3 sm:gap-4">
+              {/* Instagram */}
               <a
-                href="mailto:avaatdesigns.info@gmail.com"
-                className="flex items-center gap-2.5 font-jost text-sm text-muted/75 hover:text-gold transition-colors"
+                href={SITE_CONFIG.social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram Profile"
+                className="w-10 h-10 rounded-full border border-gold/25 hover:border-gold bg-warm-black/60 hover:bg-gold/10 text-muted hover:text-gold flex items-center justify-center transition-all duration-300"
               >
-                <Mail className="w-3.5 h-3.5 flex-shrink-0 text-gold" />
-                avaatdesigns.info@gmail.com
+                <Instagram className="w-4 h-4" />
+              </a>
+
+              {/* Facebook */}
+              <a
+                href={SITE_CONFIG.social.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook Page"
+                className="w-10 h-10 rounded-full border border-gold/25 hover:border-gold bg-warm-black/60 hover:bg-gold/10 text-muted hover:text-gold flex items-center justify-center transition-all duration-300"
+              >
+                <Facebook className="w-4 h-4" />
+              </a>
+
+              {/* X (Twitter) */}
+              <a
+                href={SITE_CONFIG.social.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="X (formerly Twitter)"
+                className="w-10 h-10 rounded-full border border-gold/25 hover:border-gold bg-warm-black/60 hover:bg-gold/10 text-muted hover:text-gold flex items-center justify-center transition-all duration-300"
+              >
+                <XIcon className="w-3.5 h-3.5" />
+              </a>
+
+              {/* WhatsApp */}
+              <a
+                href={SITE_CONFIG.social.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat on WhatsApp"
+                className="w-10 h-10 rounded-full border border-gold/25 hover:border-gold bg-warm-black/60 hover:bg-gold/10 text-muted hover:text-gold flex items-center justify-center transition-all duration-300"
+              >
+                <MessageCircle className="w-4 h-4" />
+              </a>
+
+              {/* Email */}
+              <a
+                href={`mailto:${SITE_CONFIG.email}`}
+                aria-label={`Email ${SITE_CONFIG.email}`}
+                className="w-10 h-10 rounded-full border border-gold/25 hover:border-gold bg-warm-black/60 hover:bg-gold/10 text-muted hover:text-gold flex items-center justify-center transition-all duration-300"
+              >
+                <Mail className="w-4 h-4" />
               </a>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Bottom bar */}
-      <div className="border-t border-gold/10">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col items-center justify-center gap-4 text-center">
-          <p className="font-jost text-xs text-muted/50 tracking-wide">
-            Made with 💜 by Orbix
-          </p>
-          <div className="flex items-center gap-6">
-            <Link
-              href="/privacy"
-              className="font-jost text-xs text-muted/50 hover:text-gold transition-colors"
+          {/* RIGHT SIDE: Navigation Column (Ordered: Home, About Us, Portfolio, Contact Us) & Direct Email Contact */}
+          <div className="md:col-span-5 lg:col-span-4 flex flex-col md:items-start text-left md:pl-6 lg:pl-10">
+            <span className="font-jost text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-gold font-medium mb-5">
+              Navigation
+            </span>
+
+            <nav aria-label="Footer Navigation" className="flex flex-col space-y-3.5 mb-8">
+              {FOOTER_NAV_LINKS.map((link) => (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className="font-jost text-sm text-muted hover:text-gold transition-colors duration-300 tracking-wide font-light"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+
+            {/* Direct Email Link */}
+            <a
+              href={`mailto:${SITE_CONFIG.email}`}
+              className="inline-flex items-center gap-2.5 font-jost text-xs sm:text-sm text-gold hover:text-gold-light transition-colors duration-300"
             >
-              Privacy Policy
-            </Link>
-            <Link
-              href="/terms"
-              className="font-jost text-xs text-muted/50 hover:text-gold transition-colors"
-            >
-              Terms of Service
-            </Link>
+              <Mail className="w-3.5 h-3.5 text-gold flex-shrink-0" />
+              <span className="truncate">{SITE_CONFIG.email}</span>
+            </a>
           </div>
+
+        </div>
+
+        {/* BOTTOM SECTION: Subtle Horizontal Divider & Centered Copyright */}
+        <div className="pt-8 border-t border-gold/10 flex items-center justify-center text-center">
+          <p className="font-jost text-xs text-muted/60 tracking-wider font-light">
+            &copy; 2026 Anubhuti Agnihotri. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>

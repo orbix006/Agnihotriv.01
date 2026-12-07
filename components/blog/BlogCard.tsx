@@ -26,8 +26,8 @@ export function BlogCard({ post, index = 0, className }: BlogCardProps) {
     : 'Recent Insights';
 
   // Fallbacks
-  const authorName = post.author?.name || 'AVAAT Editorial';
-  const displayExcerpt = post.excerpt || 'Bespoke architectural perspectives and interior design trends curated by the AVAAT editorial team.';
+  const authorName = post.author?.name || 'Anubhuti Editorial';
+  const displayExcerpt = post.excerpt || 'Bespoke classical perspectives and recital notes curated by Anubhuti Agnihotri.';
 
   return (
     <motion.div
@@ -50,7 +50,7 @@ export function BlogCard({ post, index = 0, className }: BlogCardProps) {
             />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-onyx via-warm-black to-gold/5 flex flex-col items-center justify-center p-6 text-center select-none">
-              <span className="font-cormorant text-2xl text-gold tracking-[0.2em] uppercase mb-1">AVAAT</span>
+              <span className="font-cormorant text-xl text-gold tracking-[0.2em] uppercase mb-1">ANUBHUTI AGNIHOTRI</span>
               <span className="font-jost text-[8px] text-muted/50 tracking-[0.3em] uppercase">Journal Insight</span>
             </div>
           )}

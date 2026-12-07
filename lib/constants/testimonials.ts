@@ -1,4 +1,4 @@
-// Responsibility: Static testimonial data for AVAAT Design
+// Responsibility: Static testimonial data for Anubhuti Agnihotri
 export interface Testimonial {
   id: string;
   quote: string;
@@ -12,7 +12,7 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: '1',
     quote:
-      'AVAAT completely transformed our online presence. The attention to detail, the animations, the overall feel — it exceeded every expectation. Our conversions are up 240% since launch.',
+      'Anubhuti completely transformed the atmosphere of our evening. The elegance of her touch, the emotional depth of the classical repertoire — it exceeded every expectation.',
     name: 'Alexandra Chen',
     role: 'CEO',
     company: 'Luminary Gems',
@@ -21,7 +21,7 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: '2',
     quote:
-      'Working with AVAAT was an absolute pleasure. They took our vague vision and turned it into a brand identity that perfectly captures who we are. Truly world-class work.',
+      'Experiencing Anubhuti live was an absolute privilege. Her musical precision and stage presence captured the audience completely. Truly world-class artistry.',
     name: 'Marcus Williams',
     role: 'Founder',
     company: 'Verde Organics',
@@ -39,7 +39,7 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: '4',
     quote:
-      'From the initial consultation to final delivery, AVAAT was professional, creative, and deeply committed to excellence. The results speak for themselves.',
+      'From the initial consultation to the final performance, Anubhuti was exceptionally professional, poised, and deeply committed to artistic excellence.',
     name: 'James Hartley',
     role: 'Director',
     company: 'Meridian Partners',
@@ -48,7 +48,7 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: '5',
     quote:
-      'The level of craft AVAAT brings to every pixel is extraordinary. Our new site is not just beautiful — it performs. Page speed scores went from 42 to 98 overnight.',
+      'The level of craft and musical nuance Anubhuti brings to every note is extraordinary. Her performance elevated our event into an unforgettable cultural highlight.',
     name: 'Sofia Laurent',
     role: 'CMO',
     company: 'Solstice Wellness',
@@ -64,7 +64,7 @@ export const BLOG_POSTS = [
     excerpt:
       'How premium brands use typography, whitespace, and motion to signal quality and drive trust before a single word is read.',
     coverImage: 'https://picsum.photos/seed/blog1/800/500',
-    author: { name: 'AVAAT Editorial' },
+    author: { name: 'Anubhuti Editorial' },
     publishedAt: '2024-11-12',
     tags: ['Design', 'Psychology', 'Luxury'],
     readTime: 6,
@@ -76,7 +76,7 @@ export const BLOG_POSTS = [
     excerpt:
       'A 1-second delay in page response causes a 7% reduction in conversions. Here is how we tackle performance at the code level.',
     coverImage: 'https://picsum.photos/seed/blog2/800/500',
-    author: { name: 'AVAAT Editorial' },
+    author: { name: 'Anubhuti Editorial' },
     publishedAt: '2024-10-28',
     tags: ['Performance', 'Development', 'SEO'],
     readTime: 8,
@@ -88,7 +88,7 @@ export const BLOG_POSTS = [
     excerpt:
       'Inconsistency is the silent killer of brand credibility. Learn how a solid design system protects your reputation at scale.',
     coverImage: 'https://picsum.photos/seed/blog3/800/500',
-    author: { name: 'AVAAT Editorial' },
+    author: { name: 'Anubhuti Editorial' },
     publishedAt: '2024-10-05',
     tags: ['Branding', 'Design Systems', 'Strategy'],
     readTime: 5,
@@ -100,7 +100,7 @@ export const BLOG_POSTS = [
     excerpt:
       'After shipping 12 client projects with the App Router, here are the patterns that work, the pitfalls to avoid, and our go-to stack.',
     coverImage: 'https://picsum.photos/seed/blog4/800/500',
-    author: { name: 'AVAAT Editorial' },
+    author: { name: 'Anubhuti Editorial' },
     publishedAt: '2024-09-18',
     tags: ['Next.js', 'Development', 'React'],
     readTime: 10,
@@ -112,7 +112,7 @@ export const BLOG_POSTS = [
     excerpt:
       'Investing in premium design is not a cost — it is your highest-leverage marketing spend. The data behind the case for quality.',
     coverImage: 'https://picsum.photos/seed/blog5/800/500',
-    author: { name: 'AVAAT Editorial' },
+    author: { name: 'Anubhuti Editorial' },
     publishedAt: '2024-09-02',
     tags: ['Business', 'Design', 'ROI'],
     readTime: 7,
@@ -124,7 +124,7 @@ export const BLOG_POSTS = [
     excerpt:
       'Not all motion is equal. The science-backed principles we use to decide when animation helps and when it hurts the user experience.',
     coverImage: 'https://picsum.photos/seed/blog6/800/500',
-    author: { name: 'AVAAT Editorial' },
+    author: { name: 'Anubhuti Editorial' },
     publishedAt: '2024-08-14',
     tags: ['Animation', 'UX', 'Framer Motion'],
     readTime: 6,

@@ -6,7 +6,7 @@ import { Resend } from 'resend';
 
 // Only needed here to send email to the client directly
 const resend = new Resend(process.env.RESEND_API_KEY || 're_dummy_key');
-const SYSTEM_FROM = process.env.SYSTEM_EMAIL_FROM || 'notifications@avaat.in';
+const SYSTEM_FROM = process.env.SYSTEM_EMAIL_FROM || 'notifications@anubhutiagnihotri.com';
 
 export interface LeadData {
   name: string;
@@ -91,7 +91,7 @@ export class LeadAutomation {
 
     try {
       const { error } = await resend.emails.send({
-        from: `AVAAT Team <${SYSTEM_FROM}>`,
+        from: `Anubhuti Agnihotri <${SYSTEM_FROM}>`,
         to: [data.email],
         subject: 'Thank you for your inquiry',
         react: ThankYouEmail({ name: data.name }),

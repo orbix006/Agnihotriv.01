@@ -105,14 +105,14 @@ function ResetPasswordForm() {
                   <div className="flex justify-center items-center gap-3 mb-3">
                     <Image
                       src="/images/logo.png"
-                      alt="Avaat Design Logo"
+                      alt="Anubhuti Agnihotri"
                       width={40}
                       height={40}
                       className="h-10 w-auto object-contain"
                       priority
                     />
                     <span className="font-cormorant text-xl tracking-wider text-[#141417] dark:text-[#F5EFE6] font-semibold uppercase">
-                      Avaat Design
+                      Anubhuti Agnihotri
                     </span>
                     <span className="text-[8px] bg-[#D4AF37]/10 text-[#D4AF37] px-1.5 py-0.5 border border-[#D4AF37]/25 tracking-widest uppercase rounded">Studio</span>
                   </div>
@@ -120,7 +120,7 @@ function ResetPasswordForm() {
                     Reset Password
                   </h2>
                   <p className="text-xs text-muted/80 dark:text-[#F5EFE6]/60 mt-1.5 font-jost">
-                    Set a new password for your Avaat Design account.
+                    Set a new password for your Anubhuti Agnihotri account.
                   </p>
                 </div>
 

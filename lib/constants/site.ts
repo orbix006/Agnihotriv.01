@@ -1,23 +1,32 @@
-// Responsibility: Global site configuration and metadata constants
+// Responsibility: Global site configuration and metadata constants for Anubhuti Agnihotri
 export const SITE_CONFIG = {
-  name: 'AVAAT',
-  fullName: 'AVAAT Design',
-  tagline: 'Crafting Digital Excellence',
+  name: 'Anubhuti Agnihotri',
+  fullName: 'Anubhuti Agnihotri',
+  tagline: 'Classical Pianist | Performing Artist',
+  quote: 'Where timeless melodies meet artistic expression.',
   description:
-    'Premium web design & development agency crafting exceptional digital experiences for brands that demand the best.',
-  email: 'hello@avaat.design',
-  phone: '+1 (555) 000-0001',
-  address: '250 Park Avenue, New York, NY 10001',
+    'Official portfolio of Anubhuti Agnihotri, one of the youngest female ATCL-grade classical pianists from Trinity College London, bringing classical music to distinguished venues and exclusive events.',
+  email: 'Anubhuti.agnihotri1@gmail.com',
+  phone: '+91 85447 19690',
   social: {
-    instagram: 'https://instagram.com',
-    linkedin: 'https://linkedin.com',
-    twitter: 'https://twitter.com',
-    dribbble: 'https://dribbble.com',
+    instagram: 'https://www.instagram.com/anubhuti_agnihotri_?avpt=YzBpMXhkcnU5dTQ0',
+    facebook: 'https://facebook.com/anubhuti.agnihotri.piano', // Easily configurable placeholder
+    twitter: 'https://x.com/anubhuti_piano', // Easily configurable placeholder
+    whatsapp: 'https://wa.me/8544719690',
+    youtube: 'https://youtube.com/@anubhutiagnihotri',
   },
+  venues: [
+    'Manekshaw Centre, Delhi',
+    'Bharat Bhawan, Bhopal',
+    'Glen Grant / Royal Stag events',
+    'Mercedes events',
+    'The Oberoi Sukhvilas',
+    'Distinguished venues & luxury galas across India',
+  ],
   stats: [
-    { value: 120, label: 'Projects Delivered', suffix: '+' },
-    { value: 98, label: 'Client Satisfaction', suffix: '%' },
-    { value: 7, label: 'Years of Excellence', suffix: '+' },
-    { value: 15, label: 'Industry Awards', suffix: '' },
+    { value: 1, label: 'ATCL Grade', suffix: ' Trinity' },
+    { value: 100, label: 'Prestigious Recitals', suffix: '+' },
+    { value: 5, label: 'Iconic Venues', suffix: '+' },
+    { value: 100, label: 'Audience Acclaim', suffix: '%' },
   ],
 };

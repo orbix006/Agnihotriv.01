@@ -58,7 +58,7 @@ export async function Portfolio() {
               Our curated portfolio of bespoke interior styling and architectural designs is currently being archived. Please contact our design studio to explore past commissions.
             </p>
             <Link
-              href="/contact"
+              href="/#contact"
               className="inline-flex items-center px-8 py-3.5 border border-gold text-gold font-jost text-[10px] tracking-[0.25em] uppercase hover:bg-gold hover:text-onyx transition-all duration-300 shadow-lg"
             >
               Enquire About Commissions
@@ -101,7 +101,7 @@ export async function Portfolio() {
             An error occurred while loading our projects catalog. Please contact our studio or try reloading the page.
           </p>
           <Link
-            href="/contact"
+            href="/#contact"
             className="inline-flex items-center px-6 py-3 border border-gold text-gold font-jost text-xs tracking-[0.2em] uppercase hover:bg-gold hover:text-onyx transition-all duration-300"
           >
             Contact Support

@@ -95,9 +95,12 @@ export async function getUserRole(): Promise<string | null> {
 
     const { data, error } = await (supabase
       .from('profiles' as any) as any)
-      .select('role')
+      .select('role, is_active')
       .eq('id', user.id)
       .maybeSingle();
+
+    if (error || !data || data.is_active === false) return null;
+    return data.role || 'user';
 
     if (error || !data) return null;
     return data.role;

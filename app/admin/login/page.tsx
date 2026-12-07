@@ -86,10 +86,12 @@ function LoginForm() {
         {/* Brand Header */}
         <div className="text-center pb-6 border-b border-gold/10 mb-8">
           <div className="flex justify-center items-center gap-2 mb-2">
-            <span className="font-cormorant text-3xl tracking-widest text-gold font-bold">AVAAT</span>
+            <span className="font-cormorant text-2xl tracking-[0.2em] text-ivory font-light uppercase">
+              Anubhuti <span className="font-normal italic text-gold">Agnihotri</span>
+            </span>
             <span className="text-[10px] bg-gold/10 text-gold px-2 py-0.5 border border-gold/25 tracking-widest uppercase rounded">Admin</span>
           </div>
-          <p className="text-[10px] text-muted tracking-[0.2em] uppercase">Studio Workspace Gate</p>
+          <p className="text-[10px] text-muted tracking-[0.2em] uppercase">Portal Access Gate</p>
         </div>
 
         {/* Action Form */}
@@ -110,7 +112,7 @@ function LoginForm() {
               <Mail className="w-4.5 h-4.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 group-focus-within:text-gold transition-colors" />
               <input
                 type="email"
-                placeholder="admin@avaat.design"
+                placeholder="admin@anubhutiagnihotri.com"
                 disabled={isPending}
                 {...register('email')}
                 className={`bg-onyx border text-xs text-ivory rounded pl-10 pr-4 py-3 w-full focus:outline-none focus:ring-1 focus:ring-gold transition-all duration-300 placeholder:text-muted/40 ${

@@ -32,7 +32,7 @@ const REASONS = [
 
 export function WhyAvaat() {
   return (
-    <section id="why-avaat" className="section-pad bg-onyx relative overflow-hidden">
+    <section id="artistic-excellence" className="section-pad bg-onyx relative overflow-hidden">
       {/* Soft background luxury glow mapping */}
       <div className="absolute inset-0 bg-gradient-to-br from-onyx via-warm-black/40 to-onyx pointer-events-none" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-24 bg-gradient-to-b from-gold/30 to-transparent pointer-events-none" />
@@ -41,7 +41,7 @@ export function WhyAvaat() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center mb-16">
           <SectionHeading
-            eyebrow="Why AVAAT"
+            eyebrow="Artistic Excellence"
             heading="The Standard You Deserve"
             subheading="What separates good from exceptional is discipline, process, and an unrelenting commitment to quality."
             center

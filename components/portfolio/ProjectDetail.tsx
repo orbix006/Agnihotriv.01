@@ -43,7 +43,7 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-onyx via-warm-black to-gold/15 flex flex-col items-center justify-center">
             <span className="font-cormorant text-5xl text-gold tracking-[0.2em] uppercase">
-              AVAAT
+              ANUBHUTI AGNIHOTRI
             </span>
             <span className="font-jost text-sm text-muted/50 tracking-[0.4em] uppercase mt-2">
               Bespoke Architectural Portfolio
@@ -63,7 +63,7 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
                 <h2 className="font-cormorant text-2xl text-ivory mb-6">Project Details</h2>
                 <div className="space-y-5">
                   <DetailRow icon={<User className="w-4 h-4 text-gold" />} label="Client">
-                    {project.client || 'AVAAT Curation'}
+                    {project.client || 'Anubhuti Agnihotri'}
                   </DetailRow>
                   {(project.location || project.city) && (
                     <DetailRow icon={<MapPin className="w-4 h-4 text-gold" />} label="Location">
@@ -97,7 +97,7 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
 
                 <div className="mt-8">
                   <Link
-                    href="/contact"
+                    href="/#contact"
                     className="block text-center font-jost text-[10px] tracking-[0.2em] uppercase px-6 py-3.5 border border-gold text-gold hover:bg-gold hover:text-onyx transition-all duration-300"
                   >
                     Book a Consultation
@@ -144,7 +144,7 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
             <div className="text-center mb-14">
               <span className="eyebrow block mb-3">Transformation</span>
-              <h2 className="font-cormorant text-4xl text-ivory">The AVAAT Effect</h2>
+              <h2 className="font-cormorant text-4xl text-ivory">The Performance Experience</h2>
               <div className="w-16 h-px bg-gold mx-auto mt-4" />
             </div>
             <PortfolioBeforeAfter beforeAfter={project.beforeAfter} />

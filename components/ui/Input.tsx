@@ -22,7 +22,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         ref={ref}
         id={id}
         className={cn(
-          'w-full bg-transparent border-b border-gold/25 pb-3 pt-1 font-jost text-sm text-ivory placeholder:text-muted/40 outline-none transition-all duration-300',
+          'w-full bg-transparent border-b border-gold/30 dark:border-gold/25 pb-3 pt-1 font-jost text-sm text-ivory placeholder:text-muted/60 dark:placeholder:text-muted/40 outline-none transition-all duration-300',
           'focus:border-gold',
           error && 'border-red-500/70 focus:border-red-500',
           className
@@ -59,7 +59,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         id={id}
         rows={4}
         className={cn(
-          'w-full bg-transparent border-b border-gold/25 pb-3 pt-1 font-jost text-sm text-ivory placeholder:text-muted/40 outline-none transition-all duration-300 resize-none',
+          'w-full bg-transparent border-b border-gold/30 dark:border-gold/25 pb-3 pt-1 font-jost text-sm text-ivory placeholder:text-muted/60 dark:placeholder:text-muted/40 outline-none transition-all duration-300 resize-none',
           'focus:border-gold',
           error && 'border-red-500/70 focus:border-red-500',
           className
@@ -96,7 +96,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         ref={ref}
         id={id}
         className={cn(
-          'w-full bg-warm-black border-b border-gold/25 pb-3 pt-1 font-jost text-sm text-ivory outline-none transition-all duration-300 cursor-pointer appearance-none',
+          'w-full bg-warm-black border-b border-gold/30 dark:border-gold/25 pb-3 pt-1 font-jost text-sm text-ivory outline-none transition-all duration-300 cursor-pointer appearance-none',
           'focus:border-gold',
           error && 'border-red-500/70',
           className

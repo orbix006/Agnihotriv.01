@@ -1,14 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { consultationSchema } from '@/lib/validations/consultation';
 import { createServerClient } from '@/lib/supabase/server';
-import { LeadAutomation } from '@/lib/automation';
-import { getFriendlyErrorMessage } from '@/lib/error-handler';
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
 
-    // 1. Validate the form payload
     const result = consultationSchema.safeParse(body);
     if (!result.success) {
       return NextResponse.json(
@@ -18,83 +15,48 @@ export async function POST(req: NextRequest) {
     }
 
     const data = result.data;
-
-    // 2. Obtain Supabase server client
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    console.log(`[BOOK CONSULTATION CONNECTION CHECK] URL: ${supabaseUrl ? 'Configured' : 'Missing'}, Anon Key: ${supabaseAnonKey ? 'Configured' : 'Missing'}`);
-
     const supabase = createServerClient();
-    if (!supabase) {
-      console.warn('Supabase URL or Key is missing. Skipping database write and returning mock success.');
-      return NextResponse.json({ success: true, mocked: true });
-    }
 
-    // Map user-friendly dropdown options to database enums
-    const projectTypeMapping: Record<string, string> = {
-      'Residential Interior': 'interior_design',
-      'Commercial Interior': 'commercial_fit_out',
-      'Architecture': 'new_construction',
-      'Renovation': 'renovation',
-      'Turnkey Project': 'landscape',
-      'Other': 'consultation_only',
-    };
+    const detailsPrefix = [
+      data.eventName ? `Event: ${data.eventName}` : null,
+      data.eventDate ? `Date: ${data.eventDate}` : null,
+      data.projectType ? `Type: ${data.projectType}` : null,
+    ]
+      .filter(Boolean)
+      .join(' | ');
 
-    const budgetMapping: Record<string, string> = {
-      'Under ₹5L': 'under_5L',
-      '₹5L–₹15L': '5L_to_15L',
-      '₹15L–₹30L': '15L_to_30L',
-      '₹30L–₹50L': '30L_to_60L',
-      '₹50L+': 'above_1Cr',
-    };
+    const combinedMessage = detailsPrefix
+      ? `[${detailsPrefix}]\n\n${data.message}`
+      : data.message;
 
-    const project_type = projectTypeMapping[data.projectType] || 'consultation_only';
-    const budget_range = budgetMapping[data.budget] || 'to_be_discussed';
+    // Insert into public.leads WITHOUT .select() (RLS allows anonymous INSERT, not SELECT)
+    const { error } = await (supabase.from('leads' as any) as any).insert({
+      full_name: data.name,
+      email: data.email,
+      mobile: data.phone,
+      message: combinedMessage,
+      source_page: req.headers.get('referer') || '/',
+      consent_given: true,
+      consent_at: new Date().toISOString(),
+      status: 'new',
+    });
 
-    // 3. Perform database insert into consultation_requests
-    const { data: insertedLead, error } = await supabase
-      .from('consultation_requests')
-      .insert({
-        name: data.name,
-        email: data.email,
-        phone: data.phone,
-        budget_range: budget_range,
-        project_type: project_type,
-        message: data.message,
-        source: 'website'
-      } as any)
-      .select('id')
-      .single();
-
-    const newLead = insertedLead as { id: string } | null;
-
-    if (error || !newLead) {
-      const friendlyMessage = getFriendlyErrorMessage(error || new Error('Lead ID is missing after insertion.'));
-      console.error('[BOOK CONSULTATION DB WRITE ERROR] Insertion failed:', error);
+    if (error) {
+      console.error('[CONSULTATION SUBMIT ERROR]', error.message);
       return NextResponse.json(
-        { success: false, message: friendlyMessage },
+        { success: false, message: 'Unable to submit enquiry. Please try again.' },
         { status: 500 }
       );
     }
 
-    // 4. Trigger Lead Automation System
-    // This handles history logging, admin emails, and client auto-responders.
-    await LeadAutomation.handleNewLead(newLead.id, {
-      name: data.name,
-      email: data.email,
-      phone: data.phone,
-      budget: data.budget,
-      projectType: data.projectType,
-      message: data.message,
-      source: 'website'
+    return NextResponse.json({
+      success: true,
+      message: 'Enquiry received. Anubhuti will get back to you shortly.',
     });
-
-    return NextResponse.json({ success: true });
-  } catch (err) {
-    const friendlyMessage = getFriendlyErrorMessage(err);
-    console.error('Server error in consultation route:', err);
+  } catch (err: any) {
+    console.error('[CONSULTATION EXCEPTION]', err);
     return NextResponse.json(
-      { success: false, message: friendlyMessage },
+      { success: false, message: 'An unexpected error occurred.' },
       { status: 500 }
     );
   }
