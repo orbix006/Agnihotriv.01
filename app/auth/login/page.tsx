@@ -63,13 +63,9 @@ function LoginForm() {
         if (res?.error) {
           setSubmitError(res.error);
           toast(res.error, 'error');
-        } else if (res?.isAdmin) {
-          toast('Logged in! Redirecting to Admin Panel...', 'success');
-          const nextPath = searchParams.get('next') || '/admin/dashboard';
-          window.location.assign(nextPath);
         } else {
-          setSubmitError('Access denied: Your account does not have Administrator privileges.');
-          toast('Access denied: Admin privileges required.', 'error');
+          toast('Logged in successfully!', 'success');
+          window.location.assign('/');
         }
       } catch (err: any) {
         const errMsg = err?.message || 'An unexpected error occurred.';
