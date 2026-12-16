@@ -84,7 +84,7 @@ export function Navbar() {
                 aria-label="Anubhuti Agnihotri Homepage"
               >
                 <span className={cn(
-                  'font-cormorant text-xl sm:text-2xl tracking-[0.2em] sm:tracking-[0.24em] uppercase font-light transition-colors duration-300 whitespace-nowrap',
+                  'font-cormorant text-base sm:text-xl lg:text-2xl tracking-[0.12em] sm:tracking-[0.2em] uppercase font-light transition-colors duration-300 whitespace-nowrap',
                   scrolled ? 'text-ivory group-hover:text-gold' : 'text-white dark:text-ivory group-hover:text-gold'
                 )}>
                   Anubhuti <span className="font-normal italic text-gold group-hover:text-gold-light transition-colors">Agnihotri</span>
@@ -93,7 +93,7 @@ export function Navbar() {
             </div>
 
             {/* 2. CENTER SECTION – NAVIGATION */}
-            <nav className="hidden md:flex items-center justify-center gap-5 lg:gap-7 xl:gap-9" aria-label="Primary Navigation">
+            <nav className="hidden lg:flex items-center justify-center gap-5 xl:gap-8" aria-label="Primary Navigation">
               {NAV_LINKS.map((link) => {
                 const active = isLinkActive(link.href);
                 return (
@@ -130,9 +130,9 @@ export function Navbar() {
             </nav>
 
             {/* 3. RIGHT SECTION – ACTIONS (Socials + Theme Switcher + Login + Mobile Toggle) */}
-            <div className="flex items-center justify-end gap-3 sm:gap-4">
+            <div className="flex items-center justify-end gap-1.5 sm:gap-3 lg:gap-4 shrink-0">
               {/* Social Icons (Instagram & Facebook) */}
-              <div className="flex items-center gap-2.5 mr-1">
+              <div className="flex items-center gap-1 sm:gap-2">
                 <a
                   href="https://www.instagram.com/anubhuti_agnihotri_?avpt=YzBpMXhkcnU5dTQ0"
                   target="_blank"
@@ -184,7 +184,7 @@ export function Navbar() {
               {/* Mobile Hamburger Toggle Button */}
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
-                className="p-2 text-ivory hover:text-gold transition-colors focus:outline-none md:hidden"
+                className="p-1.5 sm:p-2 text-ivory hover:text-gold transition-colors focus:outline-none lg:hidden"
                 aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               >
                 {menuOpen ? <X className="w-6 h-6 text-gold" /> : <Menu className="w-6 h-6" />}
@@ -203,7 +203,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -15 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-40 bg-onyx/95 dark:bg-onyx/98 backdrop-blur-2xl flex flex-col justify-between pt-28 pb-10 px-6 md:hidden overflow-y-auto"
+            className="fixed inset-0 z-40 bg-onyx/95 dark:bg-onyx/98 backdrop-blur-2xl flex flex-col justify-between pt-28 pb-10 px-6 lg:hidden overflow-y-auto"
           >
             <div className="flex flex-col items-center text-center">
               {/* Artist Monogram Stamp */}

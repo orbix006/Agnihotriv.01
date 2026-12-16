@@ -96,7 +96,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${cormorant.variable} ${jost.variable}`} suppressHydrationWarning>
-      <body className="min-h-screen bg-warm-black text-ivory antialiased selection:bg-gold selection:text-onyx font-jost">
+      <body className="min-h-screen bg-warm-black text-ivory antialiased selection:bg-gold selection:text-onyx font-jost overflow-x-hidden">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
