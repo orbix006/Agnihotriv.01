@@ -45,7 +45,15 @@ function PerformanceCard({
         {isVideo ? (
           <video
             src={item.mediaUrl}
-            poster={index === 1 ? '/videos/thumb-2.jpg' : undefined}
+            poster={
+              index === 0
+                ? '/videos/thumb-1.jpg'
+                : index === 1
+                ? '/videos/thumb-2.jpg'
+                : index === 2
+                ? '/videos/thumb-3.jpg'
+                : undefined
+            }
             muted
             playsInline
             preload="metadata"

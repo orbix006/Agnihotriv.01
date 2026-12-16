@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Navbar } from '@/components/layout/Navbar';
 import { Hero } from '@/components/sections/Hero';
 import { About } from '@/components/sections/About';
+import { PhotoGallerySlider } from '@/components/sections/PhotoGallerySlider';
 import { PerformancePortfolio } from '@/components/sections/PerformancePortfolio';
 import { EventBookings } from '@/components/sections/EventBookings';
 import { MyJourney } from '@/components/sections/MyJourney';
@@ -30,6 +31,9 @@ export default function Home() {
 
         {/* 3. About Me */}
         <About />
+
+        {/* 3.5 Photo Gallery Slider */}
+        <PhotoGallerySlider />
 
         {/* 4. Portfolio / Performances */}
         <PerformancePortfolio />

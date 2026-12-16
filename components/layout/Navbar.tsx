@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, User } from 'lucide-react';
+import { Menu, X, User, Instagram, Facebook } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { NAV_LINKS } from '@/lib/constants/navigation';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
@@ -73,8 +73,8 @@ export function Navbar() {
         )}
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          {/* 3-Column Grid for True Independent Center Alignment */}
-          <div className="grid grid-cols-2 md:grid-cols-3 items-center">
+          {/* Flex layout for spacious alignment without wrapping */}
+          <div className="flex items-center justify-between gap-4 lg:gap-8">
             
             {/* 1. LEFT SECTION – ARTIST BRAND */}
             <div className="flex items-center justify-start">
@@ -92,8 +92,8 @@ export function Navbar() {
               </Link>
             </div>
 
-            {/* 2. CENTER SECTION – NAVIGATION (True Center) */}
-            <nav className="hidden md:flex items-center justify-center gap-8 lg:gap-10">
+            {/* 2. CENTER SECTION – NAVIGATION */}
+            <nav className="hidden md:flex items-center justify-center gap-5 lg:gap-7 xl:gap-9" aria-label="Primary Navigation">
               {NAV_LINKS.map((link) => {
                 const active = isLinkActive(link.href);
                 return (
@@ -108,7 +108,7 @@ export function Navbar() {
                       }
                     }}
                     className={cn(
-                      'font-jost text-xs tracking-[0.22em] uppercase transition-all duration-300 relative py-1.5',
+                      'font-jost text-xs tracking-[0.2em] uppercase transition-all duration-300 relative py-1.5 whitespace-nowrap',
                       active
                         ? 'text-gold font-medium'
                         : scrolled
@@ -129,8 +129,38 @@ export function Navbar() {
               })}
             </nav>
 
-            {/* 3. RIGHT SECTION – ACTIONS (Theme Switcher + Login + Mobile Toggle) */}
-            <div className="flex items-center justify-end gap-3 sm:gap-5">
+            {/* 3. RIGHT SECTION – ACTIONS (Socials + Theme Switcher + Login + Mobile Toggle) */}
+            <div className="flex items-center justify-end gap-3 sm:gap-4">
+              {/* Social Icons (Instagram & Facebook) */}
+              <div className="flex items-center gap-2.5 mr-1">
+                <a
+                  href="https://www.instagram.com/anubhuti_agnihotri_?avpt=YzBpMXhkcnU5dTQ0"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram Profile"
+                  className={cn(
+                    'p-1.5 transition-colors duration-300',
+                    scrolled
+                      ? 'text-ivory/80 hover:text-gold'
+                      : 'text-white/90 dark:text-ivory/80 hover:text-gold'
+                  )}
+                >
+                  <Instagram className="w-4 h-4" />
+                </a>
+
+                <span
+                  aria-label="Facebook"
+                  className={cn(
+                    'p-1.5 transition-colors duration-300 cursor-default',
+                    scrolled
+                      ? 'text-ivory/80 hover:text-gold'
+                      : 'text-white/90 dark:text-ivory/80 hover:text-gold'
+                  )}
+                >
+                  <Facebook className="w-4 h-4" />
+                </span>
+              </div>
+
               {/* Theme Switcher */}
               <div className="flex items-center">
                 <ThemeToggle />

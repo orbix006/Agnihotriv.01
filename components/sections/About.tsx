@@ -84,6 +84,10 @@ export function About() {
               </div>
 
               <GoldDivider center={false} className="my-5" />
+
+              <p className="font-jost text-xs sm:text-sm uppercase tracking-[0.25em] text-gold font-medium">
+                Yamaha Specialist Pianist
+              </p>
             </div>
 
             {/* Professionally Refined Biography - cleanly curated */}
