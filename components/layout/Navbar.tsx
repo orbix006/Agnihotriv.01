@@ -4,16 +4,50 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, User, Instagram, Facebook } from 'lucide-react';
+import { Menu, X, User, Instagram, Facebook, LayoutDashboard, LogOut, LogIn } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { NAV_LINKS } from '@/lib/constants/navigation';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
+import { supabase } from '@/lib/supabase/client';
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<{ email: string; name?: string } | null>(null);
   const [activeHash, setActiveHash] = useState('');
   const pathname = usePathname();
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data?.user) {
+        setAuthUser({
+          email: data.user.email || '',
+          name: data.user.user_metadata?.full_name || data.user.email?.split('@')[0] || 'Account',
+        });
+      } else {
+        setAuthUser(null);
+      }
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        setAuthUser({
+          email: session.user.email || '',
+          name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Account',
+        });
+      } else {
+        setAuthUser(null);
+      }
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setAuthUser(null);
+    setProfileOpen(false);
+    window.location.assign('/');
+  };
 
   // Scroll detection for sticky header backdrop styling
   useEffect(() => {
@@ -166,20 +200,66 @@ export function Navbar() {
                 <ThemeToggle />
               </div>
 
-              {/* Minimal Login Link */}
-              <Link
-                href="/auth/login"
-                className={cn(
-                  'hidden sm:inline-flex items-center gap-2 font-jost text-xs tracking-[0.2em] uppercase px-4 py-2 border rounded transition-all duration-300 group',
-                  scrolled
-                    ? 'border-gold/30 hover:border-gold text-ivory hover:text-gold bg-onyx/50 hover:bg-gold/10'
-                    : 'border-white/30 dark:border-gold/30 hover:border-gold text-white dark:text-ivory hover:text-gold bg-black/30 dark:bg-onyx/50 hover:bg-gold/10'
+              {/* Profile Icon + Dropdown Menu */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen((prev) => !prev)}
+                  className={cn(
+                    'inline-flex items-center justify-center p-2 border rounded transition-all duration-300 group',
+                    scrolled
+                      ? 'border-gold/30 hover:border-gold text-ivory hover:text-gold bg-onyx/50 hover:bg-gold/10'
+                      : 'border-white/30 dark:border-gold/30 hover:border-gold text-white dark:text-ivory hover:text-gold bg-black/30 dark:bg-onyx/50 hover:bg-gold/10'
+                  )}
+                  aria-label="Account Menu"
+                >
+                  <User className="w-4 h-4 text-gold/80 group-hover:text-gold transition-colors" />
+                </button>
+
+                {profileOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-40"
+                      onClick={() => setProfileOpen(false)}
+                    />
+                    <div className="absolute right-0 mt-3 w-60 bg-warm-black border border-gold/25 rounded-xl shadow-2xl py-2 z-50">
+                      {authUser ? (
+                        <>
+                          <div className="px-4 py-2.5 border-b border-gold/10">
+                            <p className="text-xs font-medium text-ivory truncate">{authUser.name}</p>
+                            <p className="text-[11px] text-muted truncate">{authUser.email}</p>
+                          </div>
+                          <Link
+                            href="/admin/dashboard"
+                            onClick={() => setProfileOpen(false)}
+                            className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-ivory hover:text-gold hover:bg-gold/5 transition-colors"
+                          >
+                            <LayoutDashboard className="w-4 h-4 text-gold" />
+                            <span>Admin Panel</span>
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-red-400 hover:bg-red-500/10 transition-colors border-t border-gold/10"
+                          >
+                            <LogOut className="w-4 h-4" />
+                            <span>Logout</span>
+                          </button>
+                        </>
+                      ) : (
+                        <Link
+                          href="/auth/login"
+                          onClick={() => setProfileOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-ivory hover:text-gold hover:bg-gold/5 transition-colors"
+                        >
+                          <LogIn className="w-4 h-4 text-gold" />
+                          <span>Login</span>
+                        </Link>
+                      )}
+                    </div>
+                  </>
                 )}
-                aria-label="Account Login"
-              >
-                <User className="w-3.5 h-3.5 text-gold/80 group-hover:text-gold transition-colors" />
-                <span>Login</span>
-              </Link>
+              </div>
 
               {/* Mobile Hamburger Toggle Button */}
               <button

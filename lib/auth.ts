@@ -66,8 +66,10 @@ export async function signIn(state: any, formData: FormData) {
       return { error: error.message };
     }
 
-    console.log(`[AUTH LOGIN SUCCESS] Successfully logged in. Session created for user ID: ${data.user?.id}`);
-    return { success: true };
+    const { getAuthContext } = await import('./rbac');
+    const ctx = await getAuthContext();
+    console.log(`[AUTH LOGIN SUCCESS] Successfully logged in. Session created for user ID: ${data.user?.id}, role: ${ctx?.role}`);
+    return { success: true, isAdmin: ctx?.role === 'admin' };
   } catch (err: any) {
     console.error('[AUTH LOGIN EXCEPTION] Unexpected error during login process:', err);
     return { error: err?.message || 'An unexpected error occurred during login.' };
