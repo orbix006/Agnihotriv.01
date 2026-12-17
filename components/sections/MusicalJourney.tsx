@@ -1,7 +1,7 @@
 'use client';
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { Award, Music, Sparkles, BookOpen, Trophy } from 'lucide-react';
+import { Award, Music, Sparkles, BookOpen, Trophy, Star } from 'lucide-react';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 
 const MILESTONES = [
@@ -45,6 +45,14 @@ const MILESTONES = [
     description:
       'Commanded audiences at Manekshaw Centre, Bharat Bhawan, The Oberoi Sukhvilas, Mercedes-Benz galas, and bespoke luxury celebrations across India.',
   },
+  {
+    step: '06',
+    icon: Star,
+    title: 'Yamaha Piano Product Specialist Artist',
+    subtitle: 'Official Brand Association',
+    description:
+      'Recognised as a Yamaha Piano Product Specialist Artist, reflecting a strong association with Yamaha and a passion for piano artistry, musical excellence and expression.',
+  },
 ];
 
 export function MilestonesExcellence() {
@@ -78,8 +86,7 @@ export function MilestonesExcellence() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.6, delay: index * 0.12 }}
-                className={`group relative p-8 md:p-10 bg-warm-black border border-gold/15 hover:border-gold/50 transition-all duration-500 flex flex-col justify-between ${index === 4 ? 'md:col-span-2 lg:col-span-2' : ''
-                  }`}
+                className="group relative p-8 md:p-10 bg-warm-black border border-gold/15 hover:border-gold/50 transition-all duration-500 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-8">

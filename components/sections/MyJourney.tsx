@@ -51,6 +51,15 @@ const MILESTONES: TimelineMilestone[] = [
     quote: 'Transforming iconic spaces through evocative, live grand piano melodies.',
     icon: Sparkles,
   },
+  {
+    yearOrEra: 'Artistic Association',
+    tag: 'Brand Collaboration',
+    title: 'Yamaha Piano Product Specialist Artist',
+    description:
+      'An association with Yamaha that celebrates a deep connection with piano artistry, musical expression, and the world of Yamaha pianos—showcasing the instrument’s tonal depth and expressive range.',
+    quote: 'Celebrating piano craftsmanship and expressive artistry.',
+    icon: Music,
+  },
 ];
 
 export function MyJourney() {

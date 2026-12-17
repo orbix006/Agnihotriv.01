@@ -4,40 +4,67 @@ import React, { useCallback, useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import useEmblaCarousel from 'embla-carousel-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, Play } from 'lucide-react';
 
-export interface GalleryImage {
+export interface GalleryItem {
+  type: 'image' | 'video';
   src: string;
   alt: string;
+  poster?: string;
 }
 
-// Clean, maintainable image list — same photographs and order preserved
-const GALLERY_IMAGES: GalleryImage[] = [
+// Mixed arrangement of photographs and videos — no consecutive videos
+const GALLERY_ITEMS: GalleryItem[] = [
   {
+    type: 'image',
     src: '/images/gallery/gallery-1.jpg',
     alt: 'Anubhuti Agnihotri — Mercedes-Benz Event Performance',
   },
   {
+    type: 'image',
     src: '/images/gallery/gallery-2.jpg',
     alt: 'Anubhuti Agnihotri — Yamaha Specialist Pianist Showcase',
   },
   {
+    type: 'video',
+    src: '/videos/gallery/gallery-video-1.mp4',
+    poster: '/videos/gallery/gallery-video-1-poster.jpg',
+    alt: 'Anubhuti Agnihotri — Live Piano Performance',
+  },
+  {
+    type: 'image',
     src: '/images/gallery/gallery-3.jpg',
     alt: 'Anubhuti Agnihotri — Hindustan Times Feature',
   },
   {
+    type: 'image',
     src: '/images/artist/anubhuti-portrait-recital.jpg',
     alt: 'Anubhuti Agnihotri — Classical Piano Recital',
   },
   {
+    type: 'video',
+    src: '/videos/gallery/gallery-video-2.mp4',
+    poster: '/videos/gallery/gallery-video-2-poster.jpg',
+    alt: 'Anubhuti Agnihotri — Concert Recital Moment',
+  },
+  {
+    type: 'image',
     src: '/images/artist/anubhuti-candlelight-recital.jpg',
     alt: 'Anubhuti Agnihotri — Candlelight Concert Performance',
   },
   {
+    type: 'image',
     src: '/images/artist/anubhuti-grand-recital.jpg',
     alt: 'Anubhuti Agnihotri — Grand Piano Stage',
   },
   {
+    type: 'video',
+    src: '/videos/gallery/gallery-video-3.mp4',
+    poster: '/videos/gallery/gallery-video-3-poster.jpg',
+    alt: 'Anubhuti Agnihotri — Grand Piano Performance',
+  },
+  {
+    type: 'image',
     src: '/images/artist/anubhuti-piano-staircase.jpg',
     alt: 'Anubhuti Agnihotri — Artist Portrait',
   },
@@ -54,7 +81,7 @@ export function PhotoGallerySlider() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
-  const total = GALLERY_IMAGES.length;
+  const total = GALLERY_ITEMS.length;
 
   useEffect(() => {
     if (!emblaApi) return;
@@ -112,23 +139,30 @@ export function PhotoGallerySlider() {
         {/* Continuous Horizontal Embla Track */}
         <div className="overflow-hidden w-full" ref={emblaRef}>
           <div className="flex touch-pan-y">
-            {GALLERY_IMAGES.map((img, idx) => (
+            {GALLERY_ITEMS.map((item, idx) => (
               <div
                 key={idx}
                 className="flex-[0_0_82%] sm:flex-[0_0_62%] md:flex-[0_0_46%] lg:flex-[0_0_38%] min-w-0 px-2 sm:px-3"
               >
                 <div
                   onClick={() => setLightboxIndex(idx)}
-                  className="relative w-full aspect-[4/3] overflow-hidden bg-neutral-200 dark:bg-onyx cursor-zoom-in"
+                  className="group relative w-full aspect-[4/3] overflow-hidden bg-neutral-200 dark:bg-onyx cursor-pointer"
                 >
                   <Image
-                    src={img.src}
-                    alt={img.alt}
+                    src={item.type === 'video' ? item.poster || item.src : item.src}
+                    alt={item.alt}
                     fill
                     sizes="(max-width: 768px) 82vw, 38vw"
                     className="object-cover"
                     priority={idx === 0}
                   />
+                  {item.type === 'video' && (
+                    <div className="absolute inset-0 bg-black/25 group-hover:bg-black/35 transition-colors flex items-center justify-center">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gold/90 group-hover:bg-gold text-onyx flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-105">
+                        <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-current ml-0.5" />
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
@@ -147,7 +181,7 @@ export function PhotoGallerySlider() {
 
         {/* Visible Pagination Indicators */}
         <div className="flex items-center justify-center gap-2 mt-6">
-          {GALLERY_IMAGES.map((_, idx) => (
+          {GALLERY_ITEMS.map((_, idx) => (
             <button
               key={idx}
               type="button"
@@ -209,19 +243,31 @@ export function PhotoGallerySlider() {
               <ChevronLeft className="w-5 h-5" />
             </button>
 
-            {/* Full-Size Image */}
+            {/* Full-Size Media (Image or Video) */}
             <div
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-[90vw] h-[82vh] flex items-center justify-center"
             >
-              <Image
-                src={GALLERY_IMAGES[lightboxIndex].src}
-                alt={GALLERY_IMAGES[lightboxIndex].alt}
-                fill
-                sizes="90vw"
-                className="object-contain"
-                priority
-              />
+              {GALLERY_ITEMS[lightboxIndex].type === 'video' ? (
+                <video
+                  key={GALLERY_ITEMS[lightboxIndex].src}
+                  src={GALLERY_ITEMS[lightboxIndex].src}
+                  poster={GALLERY_ITEMS[lightboxIndex].poster}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="max-w-full max-h-full w-auto h-auto object-contain"
+                />
+              ) : (
+                <Image
+                  src={GALLERY_ITEMS[lightboxIndex].src}
+                  alt={GALLERY_ITEMS[lightboxIndex].alt}
+                  fill
+                  sizes="90vw"
+                  className="object-contain"
+                  priority
+                />
+              )}
             </div>
 
             {/* Next Arrow */}
