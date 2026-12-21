@@ -38,6 +38,11 @@ const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     type: 'image',
+    src: '/images/gallery/gallery-4.jpg',
+    alt: 'Anubhuti Agnihotri — Evening Grand Piano Recital',
+  },
+  {
+    type: 'image',
     src: '/images/artist/anubhuti-portrait-recital.jpg',
     alt: 'Anubhuti Agnihotri — Classical Piano Recital',
   },
@@ -49,8 +54,19 @@ const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     type: 'image',
+    src: '/images/gallery/gallery-5.jpg',
+    alt: 'Anubhuti Agnihotri — Monochrome Piano Performance',
+  },
+  {
+    type: 'image',
     src: '/images/artist/anubhuti-candlelight-recital.jpg',
     alt: 'Anubhuti Agnihotri — Candlelight Concert Performance',
+  },
+  {
+    type: 'video',
+    src: '/videos/gallery/gallery-video-4.mov',
+    poster: '/videos/gallery/gallery-video-4-poster.jpg',
+    alt: 'Anubhuti Agnihotri — Evening Soirée Performance',
   },
   {
     type: 'image',
@@ -62,6 +78,17 @@ const GALLERY_ITEMS: GalleryItem[] = [
     src: '/videos/gallery/gallery-video-3.mp4',
     poster: '/videos/gallery/gallery-video-3-poster.jpg',
     alt: 'Anubhuti Agnihotri — Grand Piano Performance',
+  },
+  {
+    type: 'image',
+    src: '/images/gallery/gallery-6.jpg',
+    alt: 'Anubhuti Agnihotri — Grand Piano Reflection',
+  },
+  {
+    type: 'video',
+    src: '/videos/gallery/gallery-video-5.mp4',
+    poster: '/videos/gallery/gallery-video-5-poster.jpg',
+    alt: 'Anubhuti Agnihotri — Live Concert Moment',
   },
   {
     type: 'image',

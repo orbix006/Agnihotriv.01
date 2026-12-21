@@ -140,9 +140,18 @@ export function Navbar() {
                   <Link
                     key={link.label}
                     href={link.href}
-                    onClick={() => {
+                    onClick={(e) => {
                       if (link.href.startsWith('/#')) {
-                        setActiveHash(link.href.replace('/', ''));
+                        const hash = link.href.replace('/', '');
+                        setActiveHash(hash);
+                        if (pathname === '/') {
+                          e.preventDefault();
+                          const target = document.getElementById(hash.slice(1));
+                          if (target) {
+                            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            window.history.replaceState(null, '', link.href);
+                          }
+                        }
                       } else {
                         setActiveHash('');
                       }

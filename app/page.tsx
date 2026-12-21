@@ -1,3 +1,4 @@
+import nextDynamic from 'next/dynamic';
 import type { Metadata } from 'next';
 import { Navbar } from '@/components/layout/Navbar';
 import { Hero } from '@/components/sections/Hero';
@@ -9,7 +10,11 @@ import { MyJourney } from '@/components/sections/MyJourney';
 import { MilestonesExcellence } from '@/components/sections/MusicalJourney';
 import { Contact } from '@/components/sections/Contact';
 import { Footer } from '@/components/layout/Footer';
-import { EntryEnquiryModal } from '@/components/ui/EntryEnquiryModal';
+
+const EntryEnquiryModal = nextDynamic(
+  () => import('@/components/ui/EntryEnquiryModal').then((m) => m.EntryEnquiryModal),
+  { ssr: false }
+);
 
 export const dynamic = 'force-dynamic';
 
