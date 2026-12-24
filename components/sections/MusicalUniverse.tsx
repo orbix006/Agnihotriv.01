@@ -1,30 +1,57 @@
 'use client';
 
-import React, { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { Music, Headphones, Film } from 'lucide-react';
 
-const GENRES = [
+type GenreKey = 'classical' | 'contemporary' | 'retro';
+
+const GENRES: {
+  key: GenreKey;
+  title: string;
+  subtitle: string;
+  dotClass: string;
+  glowBg: string;
+}[] = [
   {
+    key: 'classical',
     title: 'Classical Piano',
     subtitle: 'Timeless Compositions',
-    dotClass: 'bg-gold shadow-[0_0_10px_rgba(212,175,55,0.7)]',
+    dotClass: 'bg-gold shadow-[0_0_12px_rgba(212,175,55,0.8)]',
+    glowBg: 'bg-gold/[0.08]',
   },
   {
+    key: 'contemporary',
     title: 'Contemporary & Pop',
     subtitle: 'Modern Melodies',
-    dotClass: 'bg-[#A78BFA] shadow-[0_0_10px_rgba(167,139,250,0.65)]',
+    dotClass: 'bg-[#A78BFA] shadow-[0_0_12px_rgba(167,139,250,0.75)]',
+    glowBg: 'bg-[#A78BFA]/[0.08]',
   },
   {
+    key: 'retro',
     title: 'Retro Bollywood',
     subtitle: 'Nostalgic Classics',
-    dotClass: 'bg-[#D97706] shadow-[0_0_10px_rgba(217,119,6,0.65)]',
+    dotClass: 'bg-[#D97706] shadow-[0_0_12px_rgba(217,119,6,0.75)]',
+    glowBg: 'bg-[#D97706]/[0.08]',
   },
+];
+
+const FLOATING_NOTES = [
+  { symbol: '♪', left: '8%', top: '18%', duration: 7, delay: 0, color: 'text-gold/30' },
+  { symbol: '♫', left: '88%', top: '22%', duration: 9, delay: 1.2, color: 'text-[#C4B5FD]/30' },
+  { symbol: '𝄞', left: '14%', top: '72%', duration: 11, delay: 0.6, color: 'text-gold/20' },
+  { symbol: '♪', left: '82%', top: '68%', duration: 8, delay: 2, color: 'text-[#FBBF24]/25' },
+  { symbol: '♫', left: '48%', top: '12%', duration: 10, delay: 1.5, color: 'text-ivory/15' },
 ];
 
 export function MusicalUniverse() {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: '-80px' });
+  const shouldReduceMotion = useReducedMotion();
+  const [activeGenre, setActiveGenre] = useState<GenreKey | null>(null);
+
+  const activeGlowClass =
+    GENRES.find((g) => g.key === activeGenre)?.glowBg || 'bg-gold/[0.045]';
 
   return (
     <section
@@ -32,9 +59,34 @@ export function MusicalUniverse() {
       id="musical-universe"
       className="section-pad bg-onyx relative overflow-hidden border-t border-gold/10"
     >
+      {/* Layered Atmospheric Orbs */}
+      <div
+        className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[640px] h-[640px] rounded-full blur-[150px] pointer-events-none transition-colors duration-700 ${activeGlowClass}`}
+      />
+      <motion.div
+        aria-hidden="true"
+        animate={
+          shouldReduceMotion
+            ? undefined
+            : { y: [-14, 14, -14], opacity: [0.35, 0.6, 0.35] }
+        }
+        transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute -left-24 top-1/4 w-72 h-72 rounded-full bg-gold/[0.03] blur-[100px] pointer-events-none"
+      />
+      <motion.div
+        aria-hidden="true"
+        animate={
+          shouldReduceMotion
+            ? undefined
+            : { y: [14, -14, 14], opacity: [0.3, 0.55, 0.3] }
+        }
+        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute -right-24 bottom-1/4 w-80 h-80 rounded-full bg-[#A78BFA]/[0.035] blur-[110px] pointer-events-none"
+      />
+
       {/* Flowing Background Musical Waves */}
       <svg
-        className="absolute inset-x-0 bottom-0 w-full h-48 pointer-events-none opacity-45"
+        className="absolute inset-x-0 bottom-0 w-full h-56 pointer-events-none opacity-45"
         viewBox="0 0 1440 220"
         fill="none"
         preserveAspectRatio="none"
@@ -47,13 +99,38 @@ export function MusicalUniverse() {
         />
         <path
           d="M0 165 C 280 90, 540 220, 840 140 C 1100 65, 1300 195, 1440 125"
-          stroke="rgba(212, 175, 55, 0.4)"
+          stroke="rgba(212, 175, 55, 0.42)"
           strokeWidth="1.5"
+        />
+        <path
+          d="M0 190 C 320 120, 620 230, 920 155 C 1180 95, 1320 205, 1440 145"
+          stroke="rgba(217, 119, 6, 0.24)"
+          strokeWidth="1.1"
         />
       </svg>
 
-      {/* Ambient Glow */}
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full bg-gold/[0.04] blur-[140px] pointer-events-none" />
+      {/* Floating Musical Symbols */}
+      {FLOATING_NOTES.map((note, idx) => (
+        <motion.span
+          key={idx}
+          aria-hidden="true"
+          style={{ left: note.left, top: note.top }}
+          animate={
+            shouldReduceMotion
+              ? undefined
+              : { y: [-10, 10, -10], opacity: [0.35, 0.85, 0.35] }
+          }
+          transition={{
+            duration: note.duration,
+            delay: note.delay,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+          className={`hidden sm:block absolute text-xl pointer-events-none select-none ${note.color}`}
+        >
+          {note.symbol}
+        </motion.span>
+      ))}
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Top Header */}
@@ -102,20 +179,6 @@ export function MusicalUniverse() {
             className="lg:col-span-6 flex items-center justify-center"
           >
             <div className="relative w-full max-w-[460px] aspect-[1.08/1] flex items-center justify-center">
-              {/* Subtle Floating Musical Notes */}
-              <span
-                aria-hidden="true"
-                className="hidden sm:block absolute -top-2 left-6 text-gold/30 text-lg animate-pulse motion-reduce:animate-none select-none"
-              >
-                ♪
-              </span>
-              <span
-                aria-hidden="true"
-                className="hidden sm:block absolute top-12 right-4 text-[#C4B5FD]/30 text-xl animate-pulse motion-reduce:animate-none select-none"
-              >
-                ♫
-              </span>
-
               {/* Triangle SVG Frame with Harmonic Arcs */}
               <svg
                 viewBox="0 0 400 360"
@@ -129,15 +192,15 @@ export function MusicalUniverse() {
                     <stop offset="100%" stopColor="#D97706" />
                   </linearGradient>
                   <radialGradient id="topGlow" cx="50%" cy="22%" r="45%">
-                    <stop offset="0%" stopColor="rgba(212,175,55,0.22)" />
+                    <stop offset="0%" stopColor="rgba(212,175,55,0.24)" />
                     <stop offset="100%" stopColor="rgba(22,22,22,0)" />
                   </radialGradient>
                   <radialGradient id="leftGlow" cx="24%" cy="80%" r="42%">
-                    <stop offset="0%" stopColor="rgba(167,139,250,0.20)" />
+                    <stop offset="0%" stopColor="rgba(167,139,250,0.22)" />
                     <stop offset="100%" stopColor="rgba(22,22,22,0)" />
                   </radialGradient>
                   <radialGradient id="rightGlow" cx="76%" cy="80%" r="42%">
-                    <stop offset="0%" stopColor="rgba(217,119,6,0.20)" />
+                    <stop offset="0%" stopColor="rgba(217,119,6,0.22)" />
                     <stop offset="100%" stopColor="rgba(22,22,22,0)" />
                   </radialGradient>
                 </defs>
@@ -145,28 +208,16 @@ export function MusicalUniverse() {
                   points="200,18 24,332 376,332"
                   stroke="url(#triBorder)"
                   strokeWidth="2"
-                  fill="rgba(18, 18, 18, 0.82)"
+                  fill="rgba(18, 18, 18, 0.84)"
                 />
                 <polygon points="200,18 24,332 376,332" fill="url(#topGlow)" />
                 <polygon points="200,18 24,332 376,332" fill="url(#leftGlow)" />
                 <polygon points="200,18 24,332 376,332" fill="url(#rightGlow)" />
 
                 {/* Delicate Internal Harmonic Curves */}
-                <path
-                  d="M200 198 Q 130 165 112 175"
-                  stroke="rgba(212,175,55,0.3)"
-                  strokeWidth="1"
-                />
-                <path
-                  d="M200 198 Q 270 165 288 175"
-                  stroke="rgba(212,175,55,0.3)"
-                  strokeWidth="1"
-                />
-                <path
-                  d="M200 198 L 200 332"
-                  stroke="rgba(212,175,55,0.22)"
-                  strokeWidth="1"
-                />
+                <path d="M200 198 Q 130 165 112 175" stroke="rgba(212,175,55,0.32)" strokeWidth="1" />
+                <path d="M200 198 Q 270 165 288 175" stroke="rgba(212,175,55,0.32)" strokeWidth="1" />
+                <path d="M200 198 L 200 332" stroke="rgba(212,175,55,0.24)" strokeWidth="1" />
 
                 {/* Glowing Vertices */}
                 <circle cx="200" cy="18" r="5" fill="#FDE68A" />
@@ -175,7 +226,13 @@ export function MusicalUniverse() {
               </svg>
 
               {/* Top Node: Classical Piano */}
-              <div className="absolute top-[16%] left-1/2 -translate-x-1/2 text-center w-40">
+              <div
+                onMouseEnter={() => setActiveGenre('classical')}
+                onMouseLeave={() => setActiveGenre(null)}
+                className={`absolute top-[16%] left-1/2 -translate-x-1/2 text-center w-40 cursor-default transition-transform duration-300 ${
+                  activeGenre === 'classical' ? 'scale-105' : ''
+                }`}
+              >
                 <Music className="w-5 h-5 text-gold mx-auto mb-1.5" />
                 <h3 className="font-cormorant text-xl sm:text-2xl text-ivory leading-tight">
                   Classical <br /> Piano
@@ -186,12 +243,18 @@ export function MusicalUniverse() {
               </div>
 
               {/* Center Treble Clef Medallion */}
-              <div className="absolute top-[55%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-onyx border border-gold/50 flex items-center justify-center shadow-[0_0_20px_rgba(212,175,55,0.28)]">
+              <div className="absolute top-[55%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-onyx border border-gold/50 flex items-center justify-center shadow-[0_0_24px_rgba(212,175,55,0.32)]">
                 <span className="font-cormorant text-2xl sm:text-3xl text-gold-light">𝄞</span>
               </div>
 
               {/* Bottom-Left Node: Contemporary & Pop */}
-              <div className="absolute bottom-[11%] left-[12%] sm:left-[14%] text-center w-36">
+              <div
+                onMouseEnter={() => setActiveGenre('contemporary')}
+                onMouseLeave={() => setActiveGenre(null)}
+                className={`absolute bottom-[11%] left-[12%] sm:left-[14%] text-center w-36 cursor-default transition-transform duration-300 ${
+                  activeGenre === 'contemporary' ? 'scale-105' : ''
+                }`}
+              >
                 <Headphones className="w-4 h-4 text-[#C4B5FD] mx-auto mb-1" />
                 <h3 className="font-cormorant text-lg sm:text-xl text-ivory leading-tight">
                   Contemporary <br /> &amp; Pop
@@ -202,7 +265,13 @@ export function MusicalUniverse() {
               </div>
 
               {/* Bottom-Right Node: Retro Bollywood */}
-              <div className="absolute bottom-[11%] right-[12%] sm:right-[14%] text-center w-36">
+              <div
+                onMouseEnter={() => setActiveGenre('retro')}
+                onMouseLeave={() => setActiveGenre(null)}
+                className={`absolute bottom-[11%] right-[12%] sm:right-[14%] text-center w-36 cursor-default transition-transform duration-300 ${
+                  activeGenre === 'retro' ? 'scale-105' : ''
+                }`}
+              >
                 <Film className="w-4 h-4 text-[#FBBF24] mx-auto mb-1" />
                 <h3 className="font-cormorant text-lg sm:text-xl text-ivory leading-tight">
                   Retro <br /> Bollywood
@@ -214,22 +283,34 @@ export function MusicalUniverse() {
             </div>
           </motion.div>
 
-          {/* RIGHT: Genre Legend */}
+          {/* RIGHT: Interactive Genre Cards */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={inView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.7, delay: 0.2 }}
-            className="lg:col-span-3 lg:border-l lg:border-gold/20 lg:pl-6 space-y-5 max-w-xs mx-auto lg:mx-0"
+            className="lg:col-span-3 space-y-3.5 max-w-xs mx-auto lg:mx-0 w-full"
           >
-            {GENRES.map((g) => (
-              <div key={g.title} className="flex items-start gap-3">
-                <span className={`w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${g.dotClass}`} />
-                <div>
-                  <h4 className="font-cormorant text-lg text-ivory leading-tight">{g.title}</h4>
-                  <p className="font-jost text-xs italic text-muted">{g.subtitle}</p>
+            {GENRES.map((g) => {
+              const isActive = activeGenre === g.key;
+              return (
+                <div
+                  key={g.key}
+                  onMouseEnter={() => setActiveGenre(g.key)}
+                  onMouseLeave={() => setActiveGenre(null)}
+                  className={`p-3.5 rounded-lg border transition-all duration-300 flex items-start gap-3 ${
+                    isActive
+                      ? 'bg-warm-black/90 border-gold/45 shadow-lg -translate-y-0.5'
+                      : 'bg-warm-black/40 border-gold/15 hover:border-gold/30'
+                  }`}
+                >
+                  <span className={`w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${g.dotClass}`} />
+                  <div>
+                    <h4 className="font-cormorant text-lg text-ivory leading-tight">{g.title}</h4>
+                    <p className="font-jost text-xs italic text-muted">{g.subtitle}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </motion.div>
         </div>
 
@@ -245,3 +326,4 @@ export function MusicalUniverse() {
     </section>
   );
 }
+

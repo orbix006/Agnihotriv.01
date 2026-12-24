@@ -166,7 +166,8 @@ export function PhotoGallerySlider() {
     skipSnaps: false,
   });
 
-  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(GALLERY_ITEMS);
+  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
@@ -174,10 +175,14 @@ export function PhotoGallerySlider() {
 
   useEffect(() => {
     let active = true;
-    getPublicGalleryItems().then((dbItems) => {
-      if (!active || dbItems.length === 0) return;
-      setGalleryItems(arrangeTwoImagesOneVideo(dbItems));
-    });
+    getPublicGalleryItems()
+      .then((dbItems) => {
+        if (!active) return;
+        setGalleryItems(arrangeTwoImagesOneVideo(dbItems));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -226,6 +231,20 @@ export function PhotoGallerySlider() {
       className="section-pad scroll-mt-24 bg-[#FAF9F6] dark:bg-warm-black relative overflow-hidden"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="aspect-[4/3] bg-neutral-200 dark:bg-onyx animate-pulse" />
+            ))}
+          </div>
+        ) : galleryItems.length === 0 ? (
+          <div className="py-16 text-center">
+            <p className="font-cormorant text-2xl text-neutral-700 dark:text-ivory/80">
+              No gallery media published yet.
+            </p>
+          </div>
+        ) : (
+          <>
         {/* Left Arrow */}
         <button
           type="button"
@@ -340,6 +359,8 @@ export function PhotoGallerySlider() {
             />
           ))}
         </div>
+          </>
+        )}
       </div>
 
       {/* Full-Size Image Viewer (Lightbox) */}

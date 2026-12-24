@@ -1,8 +1,18 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { createClient } from '@supabase/supabase-js';
 import { createServerClient } from '../supabase/server';
 import { requireAdmin } from '../rbac';
+
+function getPublicReaderClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (url && serviceKey) {
+    return createClient(url, serviceKey, { auth: { persistSession: false } });
+  }
+  return createServerClient();
+}
 
 export interface GalleryMediaItem {
   id: string;
@@ -54,7 +64,7 @@ async function mapGalleryRow(
 
 export async function getPublicGalleryItems(): Promise<GalleryMediaItem[]> {
   try {
-    const supabase = createServerClient();
+    const supabase = getPublicReaderClient();
     const { data, error } = await (supabase.from('gallery_items' as any) as any)
       .select(
         `

@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
+import { supabase } from '@/lib/supabase/client';
 import {
   getAdminGalleryItems,
   createGalleryItem,
@@ -61,10 +62,40 @@ export default function AdminGalleryPage() {
       const file = files[i];
       setUploadProgress(`Uploading ${i + 1} of ${files.length}: ${file.name}`);
       try {
-        const fd = new FormData();
-        fd.append('file', file);
-        const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-        const json = await res.json();
+        const isVideo = file.type.startsWith('video/');
+        const ext = file.name.split('.').pop() || (isVideo ? 'mp4' : 'jpg');
+        const storagePath = `cms/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const mimeType = file.type === 'video/quicktime' ? 'video/mp4' : file.type;
+
+        const { error: storageErr } = await supabase.storage
+          .from('portfolio-private')
+          .upload(storagePath, file, { contentType: mimeType, upsert: false });
+
+        if (storageErr) {
+          failCount++;
+          lastError = `Storage upload failed: ${storageErr.message}`;
+          continue;
+        }
+
+        const res = await fetch('/api/admin/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            original_filename: file.name,
+            bucket_id: 'portfolio-private',
+            storage_path: storagePath,
+            mime_type: mimeType,
+            file_type: isVideo ? 'video' : 'image',
+            file_size_bytes: file.size,
+          }),
+        });
+        const rawText = await res.text();
+        let json: any = {};
+        try {
+          json = JSON.parse(rawText);
+        } catch {
+          json = { success: false, error: rawText || 'Upload failed.' };
+        }
 
         if (json.success && json.id) {
           const itemType: 'image' | 'video' = json.type === 'video' ? 'video' : 'image';

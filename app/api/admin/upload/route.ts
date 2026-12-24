@@ -10,6 +10,46 @@ const MAX_VIDEO_SIZE = 50 * 1024 * 1024; // 50MB
 export async function POST(req: NextRequest) {
   try {
     const ctx = await requireAdmin();
+    const supabase = createServerClient();
+
+    // Direct-to-storage metadata registration (bypasses 4.5MB serverless body limit)
+    if (req.headers.get('content-type')?.includes('application/json')) {
+      const body = await req.json();
+      const { original_filename, bucket_id, storage_path, mime_type, file_type, file_size_bytes } = body;
+      const { data: asset, error: assetError } = await (supabase.from('media_assets' as any) as any)
+        .insert({
+          original_filename,
+          bucket_id,
+          storage_path,
+          mime_type,
+          file_type,
+          file_size_bytes,
+          visibility: 'private',
+          is_published: false,
+          uploaded_by: ctx.userId,
+        })
+        .select('id')
+        .maybeSingle();
+
+      if (assetError || !asset?.id) {
+        return NextResponse.json(
+          { success: false, error: `Media asset registration failed: ${assetError?.message || 'No asset ID returned'}` },
+          { status: 500 }
+        );
+      }
+
+      const { data: signedData } = await supabase.storage
+        .from(bucket_id)
+        .createSignedUrl(storage_path, 60 * 60 * 24 * 7);
+
+      return NextResponse.json({
+        success: true,
+        id: asset.id,
+        url: signedData?.signedUrl || '',
+        type: file_type,
+      });
+    }
+
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
 
@@ -35,7 +75,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'Video exceeds 50MB limit.' }, { status: 400 });
     }
 
-    const supabase = createServerClient();
     const ext = file.name.split('.').pop() || (isImage ? 'jpg' : 'mp4');
     const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const storagePath = `cms/${fileName}`;
