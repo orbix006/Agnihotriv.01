@@ -14,6 +14,10 @@ export interface GalleryItem {
   poster?: string;
 }
 
+// Lightweight inline blur-up SVG placeholder (prevents harsh blank flash while loading)
+const GALLERY_BLUR_DATA_URL =
+  'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iMzAiIHZpZXdCb3g9IjAgMCA0MCAzMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iMzAiIGZpbGw9IiMxYTFhMWQiLz48L3N2Zz4=';
+
 /**
  * Arranges media in the repeating pattern:
  * 2 IMAGES -> 1 VIDEO -> 2 IMAGES -> 1 VIDEO ...
@@ -275,7 +279,10 @@ export function PhotoGallerySlider() {
                           src={item.poster}
                           alt=""
                           fill
-                          sizes="(max-width: 768px) 82vw, 38vw"
+                          quality={35}
+                          sizes="(max-width: 768px) 25vw, 15vw"
+                          loading="lazy"
+                          decoding="async"
                           className="object-cover scale-110 blur-xl opacity-55 pointer-events-none"
                           aria-hidden="true"
                         />
@@ -296,7 +303,13 @@ export function PhotoGallerySlider() {
                           src={item.poster}
                           alt={item.alt}
                           fill
-                          sizes="(max-width: 768px) 82vw, 38vw"
+                          quality={75}
+                          sizes="(max-width: 640px) 82vw, (max-width: 768px) 62vw, (max-width: 1024px) 46vw, 38vw"
+                          placeholder="blur"
+                          blurDataURL={GALLERY_BLUR_DATA_URL}
+                          loading={idx < 2 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          priority={idx === 0}
                           className="relative z-10 object-contain"
                         />
                       ) : (
@@ -315,9 +328,14 @@ export function PhotoGallerySlider() {
                       src={item.src}
                       alt={item.alt}
                       fill
-                      sizes="(max-width: 768px) 82vw, 38vw"
-                      className="object-cover object-[50%_20%]"
+                      quality={75}
+                      sizes="(max-width: 640px) 82vw, (max-width: 768px) 62vw, (max-width: 1024px) 46vw, 38vw"
+                      placeholder="blur"
+                      blurDataURL={GALLERY_BLUR_DATA_URL}
+                      loading={idx < 2 ? 'eager' : 'lazy'}
+                      decoding="async"
                       priority={idx === 0}
+                      className="object-cover object-[50%_20%]"
                     />
                   )}
                   {item.type === 'video' && (
@@ -429,7 +447,11 @@ export function PhotoGallerySlider() {
                   src={galleryItems[lightboxIndex].src}
                   alt={galleryItems[lightboxIndex].alt}
                   fill
+                  quality={92}
                   sizes="90vw"
+                  placeholder="blur"
+                  blurDataURL={GALLERY_BLUR_DATA_URL}
+                  decoding="async"
                   className="object-contain"
                   priority
                 />

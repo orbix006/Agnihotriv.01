@@ -11,6 +11,9 @@ interface PortfolioGalleryProps {
   projectTitle: string;
 }
 
+const PORTFOLIO_BLUR_DATA_URL =
+  'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iMzAiIHZpZXdCb3g9IjAgMCA0MCAzMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iMzAiIGZpbGw9IiMxYTFhMWQiLz48L3N2Zz4=';
+
 export function PortfolioGallery({ media, projectTitle }: PortfolioGalleryProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -46,8 +49,14 @@ export function PortfolioGallery({ media, projectTitle }: PortfolioGalleryProps)
                 src={item.url}
                 alt={item.alt || item.caption || projectTitle}
                 fill
+                quality={75}
+                placeholder="blur"
+                blurDataURL={PORTFOLIO_BLUR_DATA_URL}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                priority={idx === 0}
                 className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                sizes={isLarge ? '100vw' : '(max-width: 768px) 100vw, 50vw'}
+                sizes={isLarge ? '(max-width: 768px) 100vw, 90vw' : '(max-width: 768px) 100vw, 45vw'}
               />
 
               {/* Dark overlay on hover */}
@@ -125,6 +134,10 @@ export function PortfolioGallery({ media, projectTitle }: PortfolioGalleryProps)
                 src={sorted[lightboxIndex].url}
                 alt={sorted[lightboxIndex].alt || sorted[lightboxIndex].caption || projectTitle}
                 fill
+                quality={92}
+                placeholder="blur"
+                blurDataURL={PORTFOLIO_BLUR_DATA_URL}
+                decoding="async"
                 className="object-contain"
                 sizes="(max-width: 1280px) 100vw, 1280px"
                 priority

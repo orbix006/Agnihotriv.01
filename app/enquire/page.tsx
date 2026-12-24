@@ -10,7 +10,6 @@ function EnquireContent() {
   const sourceParam = searchParams.get('src') || searchParams.get('ref') || 'direct-link';
 
   const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -27,7 +26,6 @@ function EnquireContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name,
-          phone,
           email,
           sourceLink: sourceParam,
           message,
@@ -96,20 +94,6 @@ function EnquireContent() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
-                className="w-full bg-onyx border border-gold/20 rounded-lg px-3.5 py-2.5 text-xs text-ivory focus:outline-none focus:border-gold"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[10px] uppercase tracking-wider text-muted mb-1">
-                Phone Number *
-              </label>
-              <input
-                type="tel"
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+91 98765 43210"
                 className="w-full bg-onyx border border-gold/20 rounded-lg px-3.5 py-2.5 text-xs text-ivory focus:outline-none focus:border-gold"
               />
             </div>

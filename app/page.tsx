@@ -44,7 +44,7 @@ export default function Home() {
         {/* 4. Portfolio / Performances */}
         <PerformancePortfolio />
 
-        {/* 4.5 My Musical Universe */}
+        {/* 4.5 Our Musical Universe */}
         <MusicalUniverse />
 
         {/* 5. Events */}

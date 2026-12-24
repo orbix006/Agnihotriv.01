@@ -24,10 +24,6 @@ const ENTRY_EVENT_TYPE_OPTIONS = [
 const entryEnquirySchema = z.object({
   fullName: z.string().min(1, 'Full name is required.'),
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
-  phone: z
-    .string()
-    .min(1, 'Phone / WhatsApp number is required.')
-    .regex(/^[+0-9\s-()]{8,}$/, 'Phone number is invalid.'),
   eventType: z.string().min(1, 'Please select an event type.'),
   eventDate: z.string().optional(),
   eventLocation: z.string().min(1, 'Event location is required.'),
@@ -52,7 +48,6 @@ export function EntryEnquiryModal() {
     defaultValues: {
       fullName: '',
       email: '',
-      phone: '',
       eventType: '',
       eventDate: '',
       eventLocation: '',
@@ -96,7 +91,6 @@ export function EntryEnquiryModal() {
       const payload = {
         name: data.fullName,
         email: data.email,
-        phone: data.phone,
         projectType: data.eventType,
         eventName: `${data.eventType} in ${data.eventLocation}`,
         eventDate: data.eventDate || undefined,
@@ -238,16 +232,8 @@ export function EntryEnquiryModal() {
                     </div>
                   </div>
 
-                  {/* Row 2: Phone & Event Type */}
+                  {/* Row 2: Event Type & Event Date */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <Input
-                        label="Phone / WhatsApp Number *"
-                        placeholder="+91 98765 43210"
-                        {...register('phone')}
-                        error={errors.phone?.message}
-                      />
-                    </div>
                     <div>
                       <Select
                         label="Event Type *"
@@ -256,10 +242,6 @@ export function EntryEnquiryModal() {
                         error={errors.eventType?.message}
                       />
                     </div>
-                  </div>
-
-                  {/* Row 3: Event Date (Optional) & Event Location */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <Input
                         label="Event Date (Optional)"
@@ -269,14 +251,16 @@ export function EntryEnquiryModal() {
                         error={errors.eventDate?.message}
                       />
                     </div>
-                    <div>
-                      <Input
-                        label="Event Location *"
-                        placeholder="City / Venue name"
-                        {...register('eventLocation')}
-                        error={errors.eventLocation?.message}
-                      />
-                    </div>
+                  </div>
+
+                  {/* Row 3: Event Location */}
+                  <div>
+                    <Input
+                      label="Event Location *"
+                      placeholder="City / Venue name"
+                      {...register('eventLocation')}
+                      error={errors.eventLocation?.message}
+                    />
                   </div>
 
                   {/* Row 4: Brief Message / Requirements (Optional) */}

@@ -7,12 +7,10 @@ export const SITE_CONFIG = {
   description:
     'Official portfolio of Anubhuti Agnihotri, one of the youngest female ATCL-grade classical pianists from Trinity College London, bringing classical music to distinguished venues and exclusive events.',
   email: 'Anubhuti.agnihotri1@gmail.com',
-  phone: '+91 85447 19690',
   social: {
     instagram: 'https://www.instagram.com/anubhuti_agnihotri_?avpt=YzBpMXhkcnU5dTQ0',
-    facebook: 'https://facebook.com/anubhuti.agnihotri.piano', // Easily configurable placeholder
+    facebook: 'https://www.facebook.com/share/1AERD5yWkv/?mibextid=wwXIfr',
     twitter: 'https://x.com/anubhuti_piano', // Easily configurable placeholder
-    whatsapp: 'https://wa.me/8544719690',
     youtube: 'https://youtube.com/@anubhutiagnihotri',
   },
   venues: [

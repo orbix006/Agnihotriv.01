@@ -30,10 +30,12 @@ export async function POST(req: NextRequest) {
       : data.message;
 
     // Insert into public.leads WITHOUT .select() (RLS allows anonymous INSERT, not SELECT)
+    // NOTE: schema.txt defines public.leads.mobile as d_phone NOT NULL ('^\+?[0-9][0-9 \-]{6,17}$').
+    // Passing '0000000000' keeps submissions working until the DB column is altered to nullable.
     const { error } = await (supabase.from('leads' as any) as any).insert({
       full_name: data.name,
       email: data.email,
-      mobile: data.phone,
+      mobile: '0000000000',
       message: combinedMessage,
       source_page: req.headers.get('referer') || '/',
       consent_given: true,

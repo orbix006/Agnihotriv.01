@@ -24,7 +24,6 @@ export function Contact() {
     defaultValues: {
       name: '',
       email: '',
-      phone: '',
       city: '',
       pinCode: '',
       instrument: '',
@@ -125,7 +124,7 @@ export function Contact() {
         toast('Enquiry received. Anubhuti will get back to you shortly.', 'success');
         reset();
       } else {
-        const errMsg = result.message || result.error || 'Submission failed. Please reach out via WhatsApp.';
+        const errMsg = result.message || result.error || 'Submission failed. Please reach out via email.';
         setServerError(errMsg);
         toast(errMsg, 'error');
       }
@@ -199,34 +198,14 @@ export function Contact() {
               </div>
             </div>
 
-            {/* Row 2: Phone & Event Type */}
+            {/* Row 2: Event Type & Event Date */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
-              <div>
-                <Input
-                  label="Phone Number *"
-                  placeholder="+91 98765 43210"
-                  {...register('phone')}
-                  error={errors.phone?.message}
-                />
-              </div>
               <div>
                 <Input
                   label="Event Type *"
                   placeholder="Enter your event type"
                   {...register('projectType')}
                   error={errors.projectType?.message}
-                />
-              </div>
-            </div>
-
-            {/* Row 3: Event Name & Event Date (Where relevant / optional) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
-              <div>
-                <Input
-                  label="Event Name (Optional)"
-                  placeholder="e.g. Annual Leadership Summit"
-                  {...register('eventName')}
-                  error={errors.eventName?.message}
                 />
               </div>
               <div>
@@ -238,6 +217,16 @@ export function Contact() {
                   error={errors.eventDate?.message}
                 />
               </div>
+            </div>
+
+            {/* Row 3: Event Name (Optional) */}
+            <div>
+              <Input
+                label="Event Name (Optional)"
+                placeholder="e.g. Annual Leadership Summit"
+                {...register('eventName')}
+                error={errors.eventName?.message}
+              />
             </div>
 
             {/* Row 4: Message / Enquiry Details */}

@@ -1,5 +1,5 @@
 'use client';
-import { Instagram, MessageCircle, Mail } from 'lucide-react';
+import { Instagram, Facebook, Mail } from 'lucide-react';
 import { SITE_CONFIG } from '@/lib/constants/site';
 
 export function SocialConnect() {
@@ -13,12 +13,12 @@ export function SocialConnect() {
       ariaLabel: 'Follow Anubhuti Agnihotri on Instagram',
     },
     {
-      name: 'WhatsApp',
-      handle: 'Direct Inquiries',
-      url: SITE_CONFIG.social.whatsapp,
-      description: 'Instant response for event reservations, dates, and concert bookings',
-      icon: MessageCircle,
-      ariaLabel: 'Connect with Anubhuti on WhatsApp',
+      name: 'Facebook',
+      handle: 'Official Page',
+      url: SITE_CONFIG.social.facebook,
+      description: 'Connect for performance updates, announcements, and event highlights',
+      icon: Facebook,
+      ariaLabel: 'Follow Anubhuti Agnihotri on Facebook',
     },
     {
       name: 'Email',

@@ -25,6 +25,7 @@ import {
   PerformanceItem,
   EventCmsItem,
 } from '@/lib/actions/cms';
+import { supabase } from '@/lib/supabase/client';
 
 type TabKey = 'performances' | 'events';
 
@@ -80,26 +81,87 @@ export default function PortfolioManagementPage() {
     loadData();
   }, [loadData]);
 
+  const parseUploadResponse = async (res: Response, step: string) => {
+    const rawText = await res.text();
+    let json: any = null;
+    try {
+      json = rawText ? JSON.parse(rawText) : null;
+    } catch {
+      // Non-JSON response (e.g. 413 Payload Too Large HTML/text from proxy/platform)
+    }
+
+    if (!res.ok || !json?.success) {
+      const detail =
+        json?.error ||
+        (rawText ? rawText.slice(0, 200).trim() : res.statusText || 'Unknown error');
+      throw new Error(`${step} failed (HTTP ${res.status}): ${detail}`);
+    }
+
+    return json;
+  };
+
   const handleFileUpload = async (
     file: File,
     onSuccess: (url: string, type: 'image' | 'video', id: string | null) => void
   ) => {
     setUploading(true);
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-      const json = await res.json();
-      if (json.success && json.url) {
-        onSuccess(json.url, json.type === 'video' ? 'video' : 'image', json.id || null);
-        showNotice('success', 'Media uploaded successfully.');
-      } else {
-        showNotice('error', json.error || 'Upload failed.');
+      // Step 1: Request signed upload URL (tiny JSON request — bypasses 4.5MB serverless body limit)
+      const signRes = await fetch('/api/admin/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'signed-upload',
+          original_filename: file.name,
+          mime_type: file.type,
+          file_size_bytes: file.size,
+        }),
+      });
+      const signJson = await parseUploadResponse(signRes, 'Preparing upload');
+
+      // Step 2: Upload file directly from browser to Supabase Storage
+      const { error: storageError } = await supabase.storage
+        .from(signJson.bucketId)
+        .uploadToSignedUrl(signJson.storagePath, signJson.token, file, {
+          contentType: signJson.uploadContentType,
+          upsert: false,
+        });
+
+      if (storageError) {
+        const status = (storageError as any)?.statusCode || (storageError as any)?.status;
+        const statusLabel = status ? ` (HTTP ${status})` : '';
+        throw new Error(`Storage upload failed${statusLabel}: ${storageError.message}`);
       }
-    } catch {
-      showNotice('error', 'Network error during upload.');
+
+      // Step 3: Register metadata & receive signed playback URL
+      const regRes = await fetch('/api/admin/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          original_filename: file.name,
+          bucket_id: signJson.bucketId,
+          storage_path: signJson.storagePath,
+          mime_type: signJson.uploadContentType,
+          file_type: signJson.fileType,
+          file_size_bytes: file.size,
+        }),
+      });
+      const regJson = await parseUploadResponse(regRes, 'Registering media');
+
+      if (!regJson.url) {
+        throw new Error('Upload succeeded, but no signed playback URL was returned.');
+      }
+
+      onSuccess(regJson.url, regJson.type === 'video' ? 'video' : 'image', regJson.id || null);
+      showNotice('success', 'Media uploaded successfully.');
+    } catch (err: any) {
+      const message =
+        err instanceof Error ? err.message : String(err || 'Unknown upload error.');
+      console.error('[Portfolio Media Upload Error]', err);
+      showNotice('error', message);
+    } finally {
+      setUploading(false);
     }
-    setUploading(false);
   };
 
   // ─── Performance Handlers ───
