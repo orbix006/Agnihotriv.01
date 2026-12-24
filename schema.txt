@@ -1,5 +1,5 @@
 -- =====================================================================
--- ARTIST SHOWCASE PLATFORM - COMPLETE SUPABASE SCHEMA  (v3.2, deploy-ready)
+-- ARTIST SHOWCASE PLATFORM - COMPLETE SUPABASE SCHEMA  (v3.3, deploy-ready)
 -- Postgres + Auth + Storage + RLS + Realtime.   FULL FILE, NOT A PATCH.
 --
 -- DEPLOY
@@ -15,6 +15,11 @@
 --   5. Deploy the Edge Functions listed at the very bottom (publish-media,
 --      collect-analytics, submit-lead, submit-service).
 --   Existing project with v1/v2/v3.x data? Do NOT run this file.
+--
+-- v3.3 CHANGES
+--  * NEW table public.gallery_items: unlimited photos and videos for the Gallery section
+--    (uploaded files or YouTube/Vimeo/etc. links), with ordering, featured flag, draft/publish
+--    and soft delete. Wired into triggers, media references, RLS, grants, Realtime, verification.
 --
 -- v3.2 CHANGES
 --  * HISTORICAL ANALYTICS NOW DURABLE (previously range-based unique visitors,
@@ -399,6 +404,31 @@ create table public.portfolio_media (
 );
 create unique index uq_portfolio_one_primary on public.portfolio_media (portfolio_item_id) where is_primary;
 
+-- 3.4b GALLERY (one row per photo / video; no limit on the number of rows) -----
+create table public.gallery_items (
+  id                 uuid primary key default gen_random_uuid(),
+  item_type          public.media_file_type not null check (item_type in ('image','video')),
+  title              text check (length(title) <= 200),
+  caption            text check (length(caption) <= 500),
+  alt_text           text check (length(alt_text) <= 300),
+  media_id           uuid references public.media_assets(id) on delete restrict,   -- uploaded file
+  external_video_provider public.video_provider,
+  external_video_url public.d_url,                                                 -- OR a video link
+  thumbnail_media_id uuid references public.media_assets(id) on delete restrict,   -- video poster
+  is_featured        boolean not null default false,
+  display_order      int not null default 0,
+  status             public.publication_status not null default 'draft',
+  published_at       timestamptz,
+  created_by uuid references public.profiles(id) on delete set null,
+  updated_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at         timestamptz,
+  check (num_nonnulls(media_id, external_video_url) = 1),      -- exactly one source
+  check (external_video_url is null or item_type = 'video'),
+  check (public.valid_video_url(external_video_provider, external_video_url))
+);
+
 -- 3.5 ACHIEVEMENTS ------------------------------------------------------------
 create table public.achievements (
   id                 uuid primary key default gen_random_uuid(),
@@ -762,6 +792,9 @@ create index idx_portfolio_featured       on public.portfolio_items (is_featured
 create index idx_portfolio_category       on public.portfolio_items (category);
 create index idx_portfolio_media_item     on public.portfolio_media (portfolio_item_id, display_order);
 create index idx_portfolio_media_media    on public.portfolio_media (media_id);
+create index idx_gallery_pub              on public.gallery_items (status, display_order) where deleted_at is null;
+create index idx_gallery_media            on public.gallery_items (media_id);
+create index idx_gallery_thumb            on public.gallery_items (thumbnail_media_id);
 create index idx_achievements_pub         on public.achievements (status, display_order) where deleted_at is null;
 create index idx_events_pub               on public.events (status, starts_at) where deleted_at is null;
 create index idx_events_outcome           on public.events (outcome_status);
@@ -892,6 +925,21 @@ exception when invalid_parameter_value then
   raise exception 'Invalid timezone: %', new.timezone;
 end $fn$;
 
+-- Gallery: the uploaded file's type must match item_type; the thumbnail must be an image
+create or replace function public.validate_gallery_item()
+returns trigger language plpgsql security definer set search_path = '' as $fn$
+begin
+  if new.media_id is not null and not exists (
+       select 1 from public.media_assets m where m.id = new.media_id and m.file_type = new.item_type) then
+    raise exception 'Gallery file must be of type %', new.item_type using errcode = '23514';
+  end if;
+  if new.thumbnail_media_id is not null and not exists (
+       select 1 from public.media_assets m where m.id = new.thumbnail_media_id and m.file_type = 'image') then
+    raise exception 'Gallery thumbnail must be an image' using errcode = '23514';
+  end if;
+  return new;
+end $fn$;
+
 -- normalised contact keys (used for unique-person metrics + lead<->service linking)
 create or replace function public.normalize_contact()
 returns trigger language plpgsql security definer set search_path = '' as $fn$
@@ -1000,7 +1048,7 @@ begin
       v_action := tg_table_name || '.delete';
     elsif v_old->>'deleted_at' is not null and v_new->>'deleted_at' is null then
       v_action := tg_table_name || '.restore';
-    elsif tg_table_name in ('leads','service_requests','portfolio_items','achievements','events','artist_profiles','cms_pages')
+    elsif tg_table_name in ('leads','service_requests','portfolio_items','gallery_items','achievements','events','artist_profiles','cms_pages')
           and ((v_old->>'status') is distinct from (v_new->>'status')
                or (v_old->>'outcome_status') is distinct from (v_new->>'outcome_status')) then
       v_action := tg_table_name || '.status_change';
@@ -1054,6 +1102,8 @@ language sql stable security definer set search_path = '' as $fn$
   union all select 'portfolio_items', id, 'thumbnail', case when deleted_at is not null then 'deleted' else status::text end from public.portfolio_items where thumbnail_media_id = p_media_id
   union all select 'portfolio_media', pm.id, 'media', case when pi.deleted_at is not null then 'deleted' else pi.status::text end
             from public.portfolio_media pm join public.portfolio_items pi on pi.id = pm.portfolio_item_id where pm.media_id = p_media_id
+  union all select 'gallery_items', id, 'media', case when deleted_at is not null then 'deleted' else status::text end from public.gallery_items where media_id = p_media_id
+  union all select 'gallery_items', id, 'thumbnail', case when deleted_at is not null then 'deleted' else status::text end from public.gallery_items where thumbnail_media_id = p_media_id
   union all select 'achievements', id, 'certificate', case when deleted_at is not null then 'deleted' else status::text end from public.achievements where certificate_media_id = p_media_id
   union all select 'achievements', id, 'photo', case when deleted_at is not null then 'deleted' else status::text end from public.achievements where photo_media_id = p_media_id
   union all select 'events', id, 'cover', case when deleted_at is not null then 'deleted' else status::text end from public.events where cover_media_id = p_media_id
@@ -1132,20 +1182,20 @@ do $$
 declare t text;
 begin
   foreach t in array array['profiles','media_assets','artist_profiles','education','certifications',
-    'portfolio_items','portfolio_media','achievements','events','social_links','contact_methods','site_settings',
+    'portfolio_items','portfolio_media','gallery_items','achievements','events','social_links','contact_methods','site_settings',
     'cms_pages','cms_sections','leads','lead_notes','service_requests'] loop
     execute format('create trigger trg_%1$s_updated before update on public.%1$I
                     for each row execute function public.set_updated_at()', t);
   end loop;
 
   foreach t in array array['artist_profiles','education','certifications','portfolio_items','portfolio_media',
-    'achievements','events','social_links','contact_methods','site_settings','cms_pages','cms_sections'] loop
+    'gallery_items','achievements','events','social_links','contact_methods','site_settings','cms_pages','cms_sections'] loop
     execute format('create trigger trg_%1$s_actor before insert or update on public.%1$I
                     for each row execute function public.set_actor()', t);
   end loop;
 
   foreach t in array array['artist_profiles','education','certifications','portfolio_items',
-    'achievements','events','cms_pages'] loop
+    'gallery_items','achievements','events','cms_pages'] loop
     execute format('create trigger trg_%1$s_published before insert or update on public.%1$I
                     for each row execute function public.set_published_at()', t);
   end loop;
@@ -1156,13 +1206,13 @@ begin
   end loop;
 
   foreach t in array array['artist_profiles','education','certifications','portfolio_items','achievements',
-    'events','cms_pages','cms_sections','site_settings'] loop
+    'gallery_items','events','cms_pages','cms_sections','site_settings'] loop
     execute format('create trigger trg_%1$s_revision before update on public.%1$I
                     for each row execute function public.capture_revision()', t);
   end loop;
 
   foreach t in array array['artist_profiles','education','certifications','portfolio_items','portfolio_media',
-    'achievements','events','social_links','contact_methods','site_settings','cms_pages','cms_sections',
+    'gallery_items','achievements','events','social_links','contact_methods','site_settings','cms_pages','cms_sections',
     'media_assets','leads','lead_notes','service_requests'] loop
     execute format('create trigger trg_%1$s_audit after insert or update or delete on public.%1$I
                     for each row execute function public.audit_row_change()', t);
@@ -1171,6 +1221,8 @@ end $$;
 
 create trigger trg_portfolio_items_slug before insert or update on public.portfolio_items
   for each row execute function public.ensure_slug('title');
+create trigger trg_gallery_items_validate before insert or update of item_type, media_id, thumbnail_media_id
+  on public.gallery_items for each row execute function public.validate_gallery_item();
 create trigger trg_events_slug before insert or update on public.events
   for each row execute function public.ensure_slug('name');
 create trigger trg_events_validate before insert or update on public.events
@@ -1249,7 +1301,7 @@ returns void language plpgsql security definer set search_path = '' as $fn$
 declare v_rows int;
 begin
   if not public.is_admin() then raise exception 'forbidden' using errcode = '42501'; end if;
-  if p_table not in ('artist_profiles','education','certifications','portfolio_items','achievements','events','cms_pages') then
+  if p_table not in ('artist_profiles','education','certifications','portfolio_items','gallery_items','achievements','events','cms_pages') then
     raise exception 'table not allowed'; end if;
   execute format('update public.%I set status = $1 where id = $2', p_table) using p_status, p_id;
   get diagnostics v_rows = row_count;
@@ -1261,7 +1313,7 @@ create or replace function public.reorder_items(p_table text, p_ids uuid[])
 returns void language plpgsql security definer set search_path = '' as $fn$
 begin
   if not public.is_admin() then raise exception 'forbidden' using errcode = '42501'; end if;
-  if p_table not in ('education','certifications','portfolio_items','portfolio_media','achievements',
+  if p_table not in ('education','certifications','portfolio_items','portfolio_media','gallery_items','achievements',
                      'events','social_links','contact_methods','cms_sections') then
     raise exception 'table not allowed'; end if;
   if p_ids is null or cardinality(p_ids) = 0 then raise exception 'no ids'; end if;
@@ -1292,8 +1344,8 @@ begin
   if not public.is_admin() then raise exception 'forbidden' using errcode = '42501'; end if;
   select * into r from public.content_revisions where id = p_revision_id;
   if not found then raise exception 'revision not found'; end if;
-  if r.entity_table not in ('artist_profiles','education','certifications','portfolio_items','achievements',
-                            'events','cms_pages','cms_sections','site_settings') then
+  if r.entity_table not in ('artist_profiles','education','certifications','portfolio_items','gallery_items',
+                            'achievements','events','cms_pages','cms_sections','site_settings') then
     raise exception 'table not allowed'; end if;
   select string_agg(format('%I = r.%I', c.column_name, c.column_name), ', ') into v_set
     from information_schema.columns c
@@ -2031,7 +2083,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['profiles','media_assets','artist_profiles','education','certifications',
-    'portfolio_items','portfolio_media','achievements','events','social_links','contact_methods','site_settings',
+    'portfolio_items','portfolio_media','gallery_items','achievements','events','social_links','contact_methods','site_settings',
     'cms_pages','cms_sections','content_revisions','leads','lead_status_history','lead_notes','service_requests',
     'notifications','analytics_sessions','analytics_events','analytics_daily_summary','analytics_visitors_lifetime',
     'analytics_visitor_days','analytics_page_visitor_days','analytics_source_visitor_days',
@@ -2041,7 +2093,7 @@ begin
 
   -- Admin full access ((select ...) => evaluated once per statement)
   foreach t in array array['media_assets','artist_profiles','education','certifications','portfolio_items',
-    'portfolio_media','achievements','events','social_links','contact_methods','site_settings','cms_pages',
+    'portfolio_media','gallery_items','achievements','events','social_links','contact_methods','site_settings','cms_pages',
     'cms_sections','leads','service_requests'] loop
     execute format('create policy "admin full access" on public.%I for all to authenticated
                     using ((select public.is_admin())) with check ((select public.is_admin()))', t);
@@ -2090,6 +2142,8 @@ create policy "public read portfolio" on public.portfolio_items for select to an
 create policy "public read portfolio media" on public.portfolio_media for select to anon, authenticated
   using (is_visible and exists (select 1 from public.portfolio_items p
          where p.id = portfolio_item_id and p.status = 'published' and p.deleted_at is null));
+create policy "public read gallery" on public.gallery_items for select to anon, authenticated
+  using (status = 'published' and deleted_at is null);
 create policy "public read achievements" on public.achievements for select to anon, authenticated
   using (status = 'published' and deleted_at is null);
 create policy "public read events" on public.events for select to anon, authenticated
@@ -2133,7 +2187,7 @@ alter default privileges for role postgres in schema public revoke all on tables
 alter default privileges for role postgres in schema public revoke execute on functions from public, anon, authenticated;
 
 grant select on public.artist_profiles, public.education, public.certifications, public.portfolio_items,
-  public.portfolio_media, public.achievements, public.events, public.social_links, public.contact_methods,
+  public.portfolio_media, public.gallery_items, public.achievements, public.events, public.social_links, public.contact_methods,
   public.site_settings, public.cms_pages, public.cms_sections, public.media_assets to anon, authenticated;
 
 grant insert (full_name, mobile, email, city, pin_code, message, interested_in, source_page, consent_given)
@@ -2142,8 +2196,8 @@ grant insert (full_name, mobile, email, city, service_type, event_date, venue, m
   on public.service_requests to anon, authenticated;
 
 grant select, insert, update, delete on public.artist_profiles, public.education, public.certifications,
-  public.portfolio_items, public.portfolio_media, public.achievements, public.events, public.social_links,
-  public.contact_methods, public.site_settings, public.cms_pages, public.cms_sections to authenticated;
+  public.portfolio_items, public.portfolio_media, public.gallery_items, public.achievements, public.events,
+  public.social_links, public.contact_methods, public.site_settings, public.cms_pages, public.cms_sections to authenticated;
 grant select, insert, update on public.media_assets, public.leads, public.service_requests to authenticated;  -- no hard DELETE
 grant select on public.content_revisions, public.audit_logs, public.lead_status_history, public.analytics_sessions,
   public.analytics_events, public.analytics_daily_summary to authenticated;
@@ -2260,7 +2314,7 @@ declare t text;
 begin
   foreach t in array array['notifications','leads',
     'artist_profiles','education','certifications','portfolio_items','portfolio_media',
-    'achievements','events','social_links','contact_methods','site_settings',
+    'gallery_items','achievements','events','social_links','contact_methods','site_settings',
     'cms_pages','cms_sections','media_assets'] loop
     begin
       execute format('alter publication supabase_realtime add table public.%I', t);
@@ -2305,12 +2359,12 @@ language plpgsql security definer set search_path = '' as $fn$
 declare
   v_tables text[] := array[
     'profiles','media_assets','artist_profiles','education','certifications','portfolio_items','portfolio_media',
-    'achievements','events','social_links','contact_methods','site_settings','cms_pages','cms_sections',
+    'gallery_items','achievements','events','social_links','contact_methods','site_settings','cms_pages','cms_sections',
     'content_revisions','leads','lead_status_history','lead_notes','service_requests','notifications',
     'analytics_sessions','analytics_events','analytics_visitors_lifetime','analytics_visitor_days',
     'analytics_page_visitor_days','analytics_source_visitor_days','analytics_daily_summary','audit_logs','rate_limits'];
   v_rt text[] := array['notifications','leads','artist_profiles','education','certifications','portfolio_items',
-    'portfolio_media','achievements','events','social_links','contact_methods','site_settings','cms_pages',
+    'portfolio_media','gallery_items','achievements','events','social_links','contact_methods','site_settings','cms_pages',
     'cms_sections','media_assets'];
   v_jobs text[] := array['analytics-hourly','analytics-prune','rate-limit-prune','notif-prune','cron-history-prune'];
   v_policies text[] := array['public read approved media objects','admin read media objects',

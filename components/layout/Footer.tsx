@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Instagram, Facebook, MessageCircle, Mail } from 'lucide-react';
+import { Instagram, MessageCircle, Mail } from 'lucide-react';
 import { SITE_CONFIG } from '@/lib/constants/site';
 
 // Clean, minimal custom X icon matching outline aesthetics
@@ -62,28 +62,6 @@ export function Footer() {
                 className="w-10 h-10 rounded-full border border-gold/25 hover:border-gold bg-warm-black/60 hover:bg-gold/10 text-muted hover:text-gold flex items-center justify-center transition-all duration-300"
               >
                 <Instagram className="w-4 h-4" />
-              </a>
-
-              {/* Facebook */}
-              <a
-                href={SITE_CONFIG.social.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook Page"
-                className="w-10 h-10 rounded-full border border-gold/25 hover:border-gold bg-warm-black/60 hover:bg-gold/10 text-muted hover:text-gold flex items-center justify-center transition-all duration-300"
-              >
-                <Facebook className="w-4 h-4" />
-              </a>
-
-              {/* X (Twitter) */}
-              <a
-                href={SITE_CONFIG.social.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="X (formerly Twitter)"
-                className="w-10 h-10 rounded-full border border-gold/25 hover:border-gold bg-warm-black/60 hover:bg-gold/10 text-muted hover:text-gold flex items-center justify-center transition-all duration-300"
-              >
-                <XIcon className="w-3.5 h-3.5" />
               </a>
 
               {/* WhatsApp */}

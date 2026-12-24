@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     const ext = file.name.split('.').pop() || (isImage ? 'jpg' : 'mp4');
     const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const storagePath = `cms/${fileName}`;
-    const bucketId = 'portfolio-public';
+    const bucketId = 'portfolio-private';
 
     const uploadContentType = file.type === 'video/quicktime' ? 'video/mp4' : file.type;
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -58,27 +58,36 @@ export async function POST(req: NextRequest) {
     }
 
     // Register asset in public.media_assets
-    const { data: asset } = await (supabase.from('media_assets' as any) as any)
+    const { data: asset, error: assetError } = await (supabase.from('media_assets' as any) as any)
       .insert({
         original_filename: file.name,
         bucket_id: bucketId,
         storage_path: storagePath,
-        mime_type: file.type,
+        mime_type: uploadContentType,
         file_type: isImage ? 'image' : 'video',
         file_size_bytes: file.size,
-        visibility: 'public',
-        is_published: true,
+        visibility: 'private',
+        is_published: false,
         uploaded_by: ctx.userId,
       })
       .select('id')
       .maybeSingle();
 
-    const { data: publicUrlData } = supabase.storage.from(bucketId).getPublicUrl(storagePath);
+    if (assetError || !asset?.id) {
+      return NextResponse.json(
+        { success: false, error: `Media asset registration failed: ${assetError?.message || 'No asset ID returned'}` },
+        { status: 500 }
+      );
+    }
+
+    const { data: signedData } = await supabase.storage
+      .from(bucketId)
+      .createSignedUrl(storagePath, 60 * 60 * 24 * 7);
 
     return NextResponse.json({
       success: true,
-      id: asset?.id || null,
-      url: publicUrlData.publicUrl,
+      id: asset.id,
+      url: signedData?.signedUrl || '',
       type: isImage ? 'image' : 'video',
     });
   } catch (err: any) {

@@ -39,12 +39,13 @@ function PerformanceCard({
       {/* Large Media Area */}
       <div
         className={`relative w-full bg-onyx overflow-hidden ${
-          isPortrait ? 'aspect-[9/13] lg:min-h-[580px]' : 'aspect-video'
+          'aspect-video bg-onyx'
         }`}
       >
         {isVideo ? (
           <video
-            src={item.mediaUrl}
+            key={item.id}
+            src={index >= 3 ? `${item.mediaUrl}#t=0.5` : item.mediaUrl}
             poster={
               index === 0
                 ? '/videos/thumb-1.jpg'
@@ -57,7 +58,7 @@ function PerformanceCard({
             muted
             playsInline
             preload="metadata"
-            className="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700"
+            className="w-full h-full object-contain opacity-90 group-hover:scale-105 transition-transform duration-700"
           />
         ) : item.mediaUrl ? (
           <Image
@@ -65,7 +66,7 @@ function PerformanceCard({
             alt={item.heading}
             fill
             sizes="(max-width: 1024px) 100vw, 60vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-700"
+            className="object-contain group-hover:scale-105 transition-transform duration-700"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gold/30">
@@ -197,32 +198,19 @@ export function PerformancePortfolio() {
             />
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            {/* Left Column: 1st and 3rd performances */}
-            <div className="lg:col-span-7 flex flex-col gap-8 lg:gap-10">
-              <PerformanceCard
-                item={performances[0]}
-                index={0}
-                onPlay={() => setActiveVideo(performances[0])}
-              />
-              {performances[2] && (
+          <div className="flex flex-wrap justify-center gap-6 lg:gap-8 items-stretch">
+            {performances.map((item, idx) => (
+              <div
+                key={item.id}
+                className="w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1.35rem)] flex"
+              >
                 <PerformanceCard
-                  item={performances[2]}
-                  index={2}
-                  onPlay={() => setActiveVideo(performances[2])}
+                  item={item}
+                  index={idx}
+                  onPlay={() => setActiveVideo(item)}
                 />
-              )}
-            </div>
-
-            {/* Right Column: 2nd performance (Portrait / Tall) */}
-            <div className="lg:col-span-5 flex flex-col">
-              <PerformanceCard
-                item={performances[1]}
-                index={1}
-                isPortrait
-                onPlay={() => setActiveVideo(performances[1])}
-              />
-            </div>
+              </div>
+            ))}
           </div>
         )}
       </div>

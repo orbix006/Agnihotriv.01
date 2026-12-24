@@ -5,12 +5,49 @@ import Image from 'next/image';
 import useEmblaCarousel from 'embla-carousel-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X, Play } from 'lucide-react';
+import { getPublicGalleryItems, GalleryMediaItem } from '@/lib/actions/gallery';
 
 export interface GalleryItem {
   type: 'image' | 'video';
   src: string;
   alt: string;
   poster?: string;
+}
+
+/**
+ * Arranges media in the repeating pattern:
+ * 2 IMAGES -> 1 VIDEO -> 2 IMAGES -> 1 VIDEO ...
+ * Any remaining items at the end are appended naturally.
+ */
+function arrangeTwoImagesOneVideo(items: GalleryMediaItem[]): GalleryItem[] {
+  const images = items
+    .filter((i) => i.item_type === 'image')
+    .map<GalleryItem>((i) => ({
+      type: 'image',
+      src: i.media_url,
+      alt: i.alt_text || i.title || 'Anubhuti Agnihotri — Gallery',
+    }));
+
+  const videos = items
+    .filter((i) => i.item_type === 'video')
+    .map<GalleryItem>((i) => ({
+      type: 'video',
+      src: i.media_url,
+      poster: i.thumbnail_url || undefined,
+      alt: i.alt_text || i.title || 'Anubhuti Agnihotri — Gallery Video',
+    }));
+
+  const arranged: GalleryItem[] = [];
+  let imgIdx = 0;
+  let vidIdx = 0;
+
+  while (imgIdx < images.length || vidIdx < videos.length) {
+    if (imgIdx < images.length) arranged.push(images[imgIdx++]);
+    if (imgIdx < images.length) arranged.push(images[imgIdx++]);
+    if (vidIdx < videos.length) arranged.push(videos[vidIdx++]);
+  }
+
+  return arranged;
 }
 
 // Mixed arrangement of photographs and videos — no consecutive videos
@@ -129,10 +166,22 @@ export function PhotoGallerySlider() {
     skipSnaps: false,
   });
 
+  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(GALLERY_ITEMS);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
-  const total = GALLERY_ITEMS.length;
+  const total = galleryItems.length;
+
+  useEffect(() => {
+    let active = true;
+    getPublicGalleryItems().then((dbItems) => {
+      if (!active || dbItems.length === 0) return;
+      setGalleryItems(arrangeTwoImagesOneVideo(dbItems));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!emblaApi) return;
@@ -190,25 +239,70 @@ export function PhotoGallerySlider() {
         {/* Continuous Horizontal Embla Track */}
         <div className="overflow-hidden w-full" ref={emblaRef}>
           <div className="flex touch-pan-y">
-            {GALLERY_ITEMS.map((item, idx) => (
+            {galleryItems.map((item, idx) => (
               <div
-                key={idx}
+                key={`${item.src}-${idx}`}
                 className="flex-[0_0_82%] sm:flex-[0_0_62%] md:flex-[0_0_46%] lg:flex-[0_0_38%] min-w-0 px-2 sm:px-3"
               >
                 <div
                   onClick={() => setLightboxIndex(idx)}
                   className="group relative w-full aspect-[4/3] overflow-hidden bg-neutral-200 dark:bg-onyx cursor-pointer"
                 >
-                  <Image
-                    src={item.type === 'video' ? item.poster || item.src : item.src}
-                    alt={item.alt}
-                    fill
-                    sizes="(max-width: 768px) 82vw, 38vw"
-                    className="object-cover"
-                    priority={idx === 0}
-                  />
+                  {item.type === 'video' ? (
+                    <>
+                      {/* Softly blurred ambient background to fill side spaces naturally */}
+                      {item.poster ? (
+                        <Image
+                          src={item.poster}
+                          alt=""
+                          fill
+                          sizes="(max-width: 768px) 82vw, 38vw"
+                          className="object-cover scale-110 blur-xl opacity-55 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <video
+                          key={`${item.src}-bg`}
+                          src={`${item.src}#t=0.5`}
+                          preload="metadata"
+                          muted
+                          playsInline
+                          aria-hidden="true"
+                          className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-55 pointer-events-none"
+                        />
+                      )}
+                      {/* Sharp foreground video/poster preserving original aspect ratio */}
+                      {item.poster ? (
+                        <Image
+                          src={item.poster}
+                          alt={item.alt}
+                          fill
+                          sizes="(max-width: 768px) 82vw, 38vw"
+                          className="relative z-10 object-contain"
+                        />
+                      ) : (
+                        <video
+                          key={`${item.src}-fg`}
+                          src={`${item.src}#t=0.5`}
+                          preload="metadata"
+                          muted
+                          playsInline
+                          className="relative z-10 w-full h-full object-contain"
+                        />
+                      )}
+                    </>
+                  ) : (
+                    <Image
+                      src={item.src}
+                      alt={item.alt}
+                      fill
+                      sizes="(max-width: 768px) 82vw, 38vw"
+                      className="object-cover object-[50%_20%]"
+                      priority={idx === 0}
+                    />
+                  )}
                   {item.type === 'video' && (
-                    <div className="absolute inset-0 bg-black/25 group-hover:bg-black/35 transition-colors flex items-center justify-center">
+                    <div className="absolute inset-0 z-20 bg-black/20 group-hover:bg-black/30 transition-colors flex items-center justify-center">
                       <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gold/90 group-hover:bg-gold text-onyx flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-105">
                         <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-current ml-0.5" />
                       </div>
@@ -232,7 +326,7 @@ export function PhotoGallerySlider() {
 
         {/* Visible Pagination Indicators */}
         <div className="flex items-center justify-center gap-2 mt-6">
-          {GALLERY_ITEMS.map((_, idx) => (
+          {galleryItems.map((_, idx) => (
             <button
               key={idx}
               type="button"
@@ -299,11 +393,11 @@ export function PhotoGallerySlider() {
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-[90vw] h-[82vh] flex items-center justify-center"
             >
-              {GALLERY_ITEMS[lightboxIndex].type === 'video' ? (
+              {galleryItems[lightboxIndex].type === 'video' ? (
                 <video
-                  key={GALLERY_ITEMS[lightboxIndex].src}
-                  src={GALLERY_ITEMS[lightboxIndex].src}
-                  poster={GALLERY_ITEMS[lightboxIndex].poster}
+                  key={galleryItems[lightboxIndex].src}
+                  src={galleryItems[lightboxIndex].src}
+                  poster={galleryItems[lightboxIndex].poster}
                   controls
                   autoPlay
                   playsInline
@@ -311,8 +405,8 @@ export function PhotoGallerySlider() {
                 />
               ) : (
                 <Image
-                  src={GALLERY_ITEMS[lightboxIndex].src}
-                  alt={GALLERY_ITEMS[lightboxIndex].alt}
+                  src={galleryItems[lightboxIndex].src}
+                  alt={galleryItems[lightboxIndex].alt}
                   fill
                   sizes="90vw"
                   className="object-contain"

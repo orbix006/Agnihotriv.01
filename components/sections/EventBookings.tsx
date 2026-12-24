@@ -124,7 +124,7 @@ export function EventBookings() {
 
         {/* Dynamic Event Cards Grid or Empty State */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          <div className="flex flex-wrap justify-center gap-6 lg:gap-8">
             {[1, 2, 3].map((i) => (
               <div key={i} className="bg-onyx border border-gold/15 h-80 animate-pulse" />
             ))}
@@ -139,14 +139,14 @@ export function EventBookings() {
             </p>
           </div>
         ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        <div className="flex flex-wrap justify-center gap-6 lg:gap-8">
           {events.map((event: PublicEventItem, index: number) => (
             <motion.div
               key={event.id}
               initial={{ opacity: 0, y: 30 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: index * 0.08 }}
-              className="bg-onyx border border-gold/15 hover:border-gold/50 transition-all duration-500 flex flex-col justify-between overflow-hidden group shadow-lg"
+              className="w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1.35rem)] bg-onyx border border-gold/15 hover:border-gold/50 transition-all duration-500 flex flex-col justify-between overflow-hidden group shadow-lg"
             >
               {/* Optional Event Image or Video */}
               {event.video ? (

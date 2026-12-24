@@ -283,7 +283,7 @@ export default function PortfolioManagementPage() {
         /* PERFORMANCES LIST */
         <div className="space-y-4">
           <p className="text-[11px] text-muted">
-            Videos used: <span className="text-gold font-semibold">{perfVideoCount} / 3</span> (maximum 3 videos allowed; images unlimited)
+            Videos used: <span className="text-gold font-semibold">{perfVideoCount} / 5</span> (maximum 5 videos allowed; images unlimited)
           </p>
 
           {performances.length === 0 ? (
@@ -291,7 +291,7 @@ export default function PortfolioManagementPage() {
               No performances added yet. Click &ldquo;+ Add Performance&rdquo; to publish one.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               {performances.map((item) => (
                 <div
                   key={item.id}
@@ -361,7 +361,7 @@ export default function PortfolioManagementPage() {
         /* EVENTS LIST */
         <div className="space-y-4">
           <p className="text-[11px] text-muted">
-            Videos used: <span className="text-gold font-semibold">{eventVideoCount} / 3</span> (maximum 3 videos allowed; images unlimited)
+            Videos used: <span className="text-gold font-semibold">{eventVideoCount} / 5</span> (maximum 5 videos allowed; images unlimited)
           </p>
 
           {events.length === 0 ? (
@@ -369,7 +369,7 @@ export default function PortfolioManagementPage() {
               No events added yet. Click &ldquo;+ Add Event&rdquo; to publish one.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               {events.map((ev) => (
                 <div
                   key={ev.id}
@@ -495,7 +495,7 @@ export default function PortfolioManagementPage() {
 
             <div className="space-y-2">
               <label className="block text-[10px] uppercase tracking-wider text-muted">
-                Upload Video or Image from Device (Max 3 videos)
+                Upload Video or Image from Device (Max 5 videos)
               </label>
               <label className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-onyx border border-dashed border-gold/35 hover:border-gold text-xs text-gold rounded-lg cursor-pointer transition-colors">
                 <Upload className="w-4 h-4" />
@@ -626,7 +626,7 @@ export default function PortfolioManagementPage() {
 
             <div className="space-y-2">
               <label className="block text-[10px] uppercase tracking-wider text-muted">
-                Upload Image or Video from Device (Max 3 videos)
+                Upload Image or Video from Device (Max 5 videos)
               </label>
               <label className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-onyx border border-dashed border-gold/35 hover:border-gold text-xs text-gold rounded-lg cursor-pointer transition-colors">
                 <ImageIcon className="w-4 h-4" />

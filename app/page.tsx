@@ -8,6 +8,7 @@ import { PerformancePortfolio } from '@/components/sections/PerformancePortfolio
 import { EventBookings } from '@/components/sections/EventBookings';
 import { MyJourney } from '@/components/sections/MyJourney';
 import { MilestonesExcellence } from '@/components/sections/MusicalJourney';
+import { MusicalUniverse } from '@/components/sections/MusicalUniverse';
 import { Contact } from '@/components/sections/Contact';
 import { Footer } from '@/components/layout/Footer';
 
@@ -51,6 +52,9 @@ export default function Home() {
 
         {/* 7. Milestones & Excellence */}
         <MilestonesExcellence />
+
+        {/* 7.5 My Musical Universe */}
+        <MusicalUniverse />
 
         {/* 8. Booking Enquiry Form / Contact Us */}
         <Contact />

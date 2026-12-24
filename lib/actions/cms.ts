@@ -131,12 +131,12 @@ function mapEventRow(row: any): EventCmsItem {
 export async function getPublishedPerformances(): Promise<PerformanceItem[]> {
   try {
     const supabase = createServerClient();
-    const { data, error } = await (supabase.from('performances' as any) as any)
+    const { data, error } = await (supabase.from('portfolio_items' as any) as any)
       .select('*')
       .eq('status', 'published')
       .is('deleted_at', null)
       .order('display_order', { ascending: true })
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: true });
 
     if (error || !data) return [];
     return (data as any[]).map(mapPortfolioRow);
@@ -153,7 +153,7 @@ export async function getPublishedEvents(): Promise<EventCmsItem[]> {
       .eq('status', 'published')
       .is('deleted_at', null)
       .order('display_order', { ascending: true })
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: true });
 
     if (error || !data) return [];
     return (data as any[]).map(mapEventRow);
@@ -179,7 +179,7 @@ export async function getPublishedCmsSection<T = any>(section: CmsSectionKey): P
 export async function getAdminPerformances() {
   await requireAdmin();
   const supabase = createServerClient();
-  const { data, error } = await (supabase.from('performances' as any) as any)
+  const { data, error } = await (supabase.from('portfolio_items' as any) as any)
     .select('*')
     .is('deleted_at', null)
     .order('display_order', { ascending: true })
@@ -202,25 +202,25 @@ export async function savePerformance(input: {
     const ctx = await requireAdmin();
     const supabase = createServerClient();
 
-    // Enforce max 3 videos in Performances
+    // Enforce max 5 videos in Performances
     if (input.mediaType === 'video') {
-      const { data: existingVideos } = await (supabase.from('performances' as any) as any)
+      const { data: existingVideos } = await (supabase.from('portfolio_items' as any) as any)
         .select('id')
         .eq('media_type', 'video')
         .is('deleted_at', null);
 
       const otherVideos = (existingVideos || []).filter((v: any) => v.id !== input.id);
-      if (otherVideos.length >= 3) {
+      if (otherVideos.length >= 5) {
         return {
           success: false,
-          error: 'Maximum limit of 3 videos reached for Performances. Please delete an existing video or upload an image.',
+          error: 'Maximum limit of 5 videos reached for Performances. Please delete an existing video or upload an image.',
         };
       }
     }
 
     const now = new Date().toISOString();
     const row: Record<string, any> = {
-      heading: input.heading.trim(),
+      title: input.heading.trim(),
       description: encodePerfDescription(input.description, input.subheading || '', input.mediaUrl),
       media_type: input.mediaType,
       status: 'published',
@@ -229,21 +229,13 @@ export async function savePerformance(input: {
       updated_at: now,
     };
 
-    if (input.mediaId) {
-      if (input.mediaType === 'video') {
-        row.video_media_id = input.mediaId;
-      } else {
-        row.image_media_id = input.mediaId;
-      }
-    }
-
     if (input.id) {
-      const { error } = await (supabase.from('performances' as any) as any)
+      const { error } = await (supabase.from('portfolio_items' as any) as any)
         .update(row)
         .eq('id', input.id);
       if (error) return { success: false, error: error.message };
     } else {
-      const { error } = await (supabase.from('performances' as any) as any).insert({
+      const { error } = await (supabase.from('portfolio_items' as any) as any).insert({
         ...row,
         created_by: ctx.userId,
       });
@@ -261,7 +253,7 @@ export async function deletePerformance(id: string) {
   try {
     const ctx = await requireAdmin();
     const supabase = createServerClient();
-    const { error } = await (supabase.from('performances' as any) as any)
+    const { error } = await (supabase.from('portfolio_items' as any) as any)
       .update({ deleted_at: new Date().toISOString(), updated_by: ctx.userId })
       .eq('id', id);
 
@@ -300,7 +292,7 @@ export async function saveEvent(input: {
     const ctx = await requireAdmin();
     const supabase = createServerClient();
 
-    // Enforce max 3 videos in Events
+    // Enforce max 5 videos in Events
     if (input.mediaType === 'video') {
       const { data: allEvents } = await (supabase.from('events' as any) as any)
         .select('id, booking_url')
@@ -310,10 +302,10 @@ export async function saveEvent(input: {
         (e: any) =>
           e.id !== input.id && /\.(mp4|mov|webm)(\?|$)/i.test(e.booking_url || '')
       );
-      if (otherVideos.length >= 3) {
+      if (otherVideos.length >= 5) {
         return {
           success: false,
-          error: 'Maximum limit of 3 videos reached for Events. Please delete an existing video or upload an image.',
+          error: 'Maximum limit of 5 videos reached for Events. Please delete an existing video or upload an image.',
         };
       }
     }

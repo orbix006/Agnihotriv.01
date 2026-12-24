@@ -16,6 +16,7 @@ import { formatDistanceToNow } from 'date-fns';
 const headerTitles: Record<string, string> = {
   '/admin/dashboard': 'Dashboard',
   '/admin/projects': 'Portfolio Management',
+  '/admin/gallery': 'Gallery Management',
   '/admin/services': 'Events & Offerings',
   '/admin/leads': 'Leads & Enquiries',
   '/admin/users': 'Users & Access Control',

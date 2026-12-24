@@ -11,7 +11,8 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
-  X
+  X,
+  Images
 } from 'lucide-react';
 import { signOut, getAdminProfile } from '@/lib/auth';
 
@@ -25,6 +26,7 @@ const sidebarItems: SidebarItem[] = [
   { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
   { label: 'Leads', href: '/admin/leads', icon: Inbox },
   { label: 'Portfolio Management', href: '/admin/projects', icon: FolderGit2 },
+  { label: 'Gallery Management', href: '/admin/gallery', icon: Images },
 ];
 
 interface AdminSidebarProps {
