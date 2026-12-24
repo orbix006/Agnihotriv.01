@@ -4,22 +4,10 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, Sparkles } from 'lucide-react';
-import { Input, Textarea, Select } from '@/components/ui/Input';
+import { Input, Textarea } from '@/components/ui/Input';
 import { consultationSchema, ConsultationFormData } from '@/lib/validations/consultation';
 import { useToast } from '@/components/ui/Toast';
 import { SectionHeading } from '@/components/ui/SectionHeading';
-
-const EVENT_TYPE_OPTIONS = [
-  { value: '', label: 'Select event type' },
-  { value: 'Corporate Event / Summit', label: 'Corporate Event / Summit' },
-  { value: 'Luxury Hotel / Resort Soirée', label: 'Luxury Hotel / Resort Soirée' },
-  { value: 'Private Celebration / Salon', label: 'Private Celebration / Salon' },
-  { value: 'Cultural Evening / Festival', label: 'Cultural Evening / Festival' },
-  { value: 'Brand Launch / VIP Showcase', label: 'Brand Launch / VIP Showcase' },
-  { value: 'Wedding Ceremony / Reception', label: 'Wedding Ceremony / Reception' },
-  { value: 'Solo Classical Recital', label: 'Solo Classical Recital' },
-  { value: 'Other Musical Collaboration', label: 'Other Musical Collaboration' },
-];
 
 export function Contact() {
   const [serverError, setServerError] = useState('');
@@ -222,9 +210,9 @@ export function Contact() {
                 />
               </div>
               <div>
-                <Select
+                <Input
                   label="Event Type *"
-                  options={EVENT_TYPE_OPTIONS}
+                  placeholder="Enter your event type"
                   {...register('projectType')}
                   error={errors.projectType?.message}
                 />

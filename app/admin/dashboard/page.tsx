@@ -3,11 +3,9 @@ import Link from 'next/link';
 import { fetchDashboardData } from '@/lib/actions/dashboard';
 import { DashboardCharts } from '@/components/admin/dashboard/DashboardCharts';
 import {
-  FolderGit2,
+  Calendar,
   Inbox,
-  TrendingUp,
-  Users,
-  CheckCircle2
+  Users
 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -48,20 +46,13 @@ async function DashboardContent() {
   return (
     <>
       {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <KPICard
-          title="Total Projects"
-          value={metrics.totalProjects}
-          icon={FolderGit2}
-          description="Total design projects in database"
-          href="/admin/projects"
-        />
-        <KPICard
-          title="Published Projects"
-          value={metrics.publishedProjects}
-          icon={CheckCircle2}
-          description="Projects visible on public site"
-          href="/admin/projects"
+          title="Total Events"
+          value={metrics.totalEvents}
+          icon={Calendar}
+          description="Active events visible on public site"
+          href="/admin/portfolio"
         />
         <KPICard
           title="Total Leads"
@@ -69,13 +60,6 @@ async function DashboardContent() {
           icon={Inbox}
           description="Total consultation inquiries"
           href="/admin/leads"
-        />
-        <KPICard
-          title="Total Visitors"
-          value={metrics.totalVisitors}
-          icon={TrendingUp}
-          description="Total page views recorded"
-          href="/admin/dashboard"
         />
         <KPICard
           title="Total Registered Users"

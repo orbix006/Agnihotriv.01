@@ -21,6 +21,12 @@ const GALLERY_ITEMS: GalleryItem[] = [
     alt: 'Anubhuti Agnihotri — Mercedes-Benz Event Performance',
   },
   {
+    type: 'video',
+    src: '/videos/gallery/gallery-video-8.mp4',
+    poster: '/videos/gallery/gallery-video-8-poster.jpg',
+    alt: 'Anubhuti Agnihotri — Live Piano Recital',
+  },
+  {
     type: 'image',
     src: '/images/gallery/gallery-2.jpg',
     alt: 'Anubhuti Agnihotri — Yamaha Specialist Pianist Showcase',
@@ -37,9 +43,21 @@ const GALLERY_ITEMS: GalleryItem[] = [
     alt: 'Anubhuti Agnihotri — Hindustan Times Feature',
   },
   {
+    type: 'video',
+    src: '/videos/gallery/gallery-video-6.mp4',
+    poster: '/videos/gallery/gallery-video-6-poster.jpg',
+    alt: 'Anubhuti Agnihotri — Piano Recital Performance',
+  },
+  {
     type: 'image',
     src: '/images/gallery/gallery-4.jpg',
     alt: 'Anubhuti Agnihotri — Evening Grand Piano Recital',
+  },
+  {
+    type: 'video',
+    src: '/videos/gallery/gallery-video-9.mp4',
+    poster: '/videos/gallery/gallery-video-9-poster.jpg',
+    alt: 'Anubhuti Agnihotri — Stage Piano Performance',
   },
   {
     type: 'image',
@@ -56,6 +74,12 @@ const GALLERY_ITEMS: GalleryItem[] = [
     type: 'image',
     src: '/images/gallery/gallery-5.jpg',
     alt: 'Anubhuti Agnihotri — Monochrome Piano Performance',
+  },
+  {
+    type: 'video',
+    src: '/videos/gallery/gallery-video-7.mp4',
+    poster: '/videos/gallery/gallery-video-7-poster.jpg',
+    alt: 'Anubhuti Agnihotri — Classical Piano Recital Highlight',
   },
   {
     type: 'image',
