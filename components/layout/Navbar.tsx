@@ -4,10 +4,9 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, User, Instagram, MessageCircle, LayoutDashboard, LogOut, LogIn } from 'lucide-react';
+import { Menu, X, User, Instagram, Facebook, LayoutDashboard, LogOut, LogIn } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { NAV_LINKS } from '@/lib/constants/navigation';
-import { SITE_CONFIG } from '@/lib/constants/site';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { supabase } from '@/lib/supabase/client';
 
@@ -181,7 +180,7 @@ export function Navbar() {
 
             {/* 3. RIGHT SECTION – ACTIONS (Socials + Theme Switcher + Login + Mobile Toggle) */}
             <div className="flex items-center justify-end gap-1.5 sm:gap-3 lg:gap-4 shrink-0">
-              {/* Social Icons (Instagram & WhatsApp) */}
+              {/* Social Icons (Instagram & Facebook) */}
               <div className="flex items-center gap-1 sm:gap-2">
                 <a
                   href="https://www.instagram.com/anubhuti_agnihotri_?avpt=YzBpMXhkcnU5dTQ0"
@@ -199,10 +198,10 @@ export function Navbar() {
                 </a>
 
                 <a
-                  href={SITE_CONFIG.social.whatsapp}
+                  href="https://www.facebook.com/share/1AERD5yWkv/?mibextid=wwXIfr"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Chat on WhatsApp"
+                  aria-label="Facebook Page"
                   className={cn(
                     'p-1.5 transition-colors duration-300',
                     scrolled
@@ -210,7 +209,7 @@ export function Navbar() {
                       : 'text-white/90 dark:text-ivory/80 hover:text-gold'
                   )}
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  <Facebook className="w-4 h-4" />
                 </a>
               </div>
 

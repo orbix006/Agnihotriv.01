@@ -44,6 +44,9 @@ export default function Home() {
         {/* 4. Portfolio / Performances */}
         <PerformancePortfolio />
 
+        {/* 4.5 My Musical Universe */}
+        <MusicalUniverse />
+
         {/* 5. Events */}
         <EventBookings />
 
@@ -52,9 +55,6 @@ export default function Home() {
 
         {/* 7. Milestones & Excellence */}
         <MilestonesExcellence />
-
-        {/* 7.5 My Musical Universe */}
-        <MusicalUniverse />
 
         {/* 8. Booking Enquiry Form / Contact Us */}
         <Contact />
