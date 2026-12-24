@@ -128,9 +128,12 @@ export function Footer() {
         </div>
 
         {/* BOTTOM SECTION: Subtle Horizontal Divider & Centered Copyright */}
-        <div className="pt-8 border-t border-gold/10 flex items-center justify-center text-center">
+        <div className="pt-8 border-t border-gold/10 flex flex-col items-center justify-center gap-2 text-center">
           <p className="font-jost text-xs text-muted/60 tracking-wider font-light">
             &copy; 2026 Anubhuti Agnihotri. All rights reserved.
+          </p>
+          <p className="font-jost text-xs text-muted/50 tracking-wider font-light">
+            Made with 💜 by Orbix
           </p>
         </div>
       </div>
