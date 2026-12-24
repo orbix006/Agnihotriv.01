@@ -5,7 +5,7 @@ const resend = new Resend(process.env.RESEND_API_KEY || 're_dummy_key');
 
 // Default sender and recipient (should be configured in .env)
 const DEFAULT_FROM = process.env.SYSTEM_EMAIL_FROM || 'notifications@anubhutiagnihotri.com';
-const DEFAULT_TO = process.env.ADMIN_EMAIL_TO || 'Anubhuti.agnihotri1@gmail.com';
+const DEFAULT_TO = process.env.ADMIN_EMAIL_TO || 'teamanubhutiagnihotri@gmail.com';
 
 export async function sendAdminNotification(subject: string, template: React.ReactElement) {
   // If no API key is provided in dev, we just log and skip to prevent crashes

@@ -6,7 +6,7 @@ export const SITE_CONFIG = {
   quote: 'Where timeless melodies meet artistic expression.',
   description:
     'Official portfolio of Anubhuti Agnihotri, one of the youngest female ATCL-grade classical pianists from Trinity College London, bringing classical music to distinguished venues and exclusive events.',
-  email: 'Anubhuti.agnihotri1@gmail.com',
+  email: 'teamanubhutiagnihotri@gmail.com',
   social: {
     instagram: 'https://www.instagram.com/anubhuti_agnihotri_?avpt=YzBpMXhkcnU5dTQ0',
     facebook: 'https://www.facebook.com/share/1AERD5yWkv/?mibextid=wwXIfr',
