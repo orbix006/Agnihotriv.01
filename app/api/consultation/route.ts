@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     if (error) {
       console.error('[CONSULTATION SUBMIT ERROR]', error.message);
       return NextResponse.json(
-        { success: false, message: 'Unable to submit enquiry. Please try again.' },
+        { success: false, message: `Unable to submit enquiry: ${error.message}` },
         { status: 500 }
       );
     }
