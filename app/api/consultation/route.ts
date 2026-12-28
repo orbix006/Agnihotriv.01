@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { consultationSchema } from '@/lib/validations/consultation';
-import { createServerClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,14 +15,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const data = result.data;
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const supabase =
-      url && serviceKey
-        ? createClient(url, serviceKey, { auth: { persistSession: false } })
-        : createServerClient();
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/^["']|["']$/g, '');
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim().replace(/^["']|["']$/g, '');
 
+    if (!url || !serviceKey) {
+      console.error('[CONSULTATION CONFIG ERROR]', {
+        hasUrl: Boolean(url),
+        hasServiceKey: Boolean(serviceKey),
+      });
+      return NextResponse.json(
+        { success: false, message: 'Server configuration error: missing Supabase credentials.' },
+        { status: 500 }
+      );
+    }
+
+    const data = result.data;
     const detailsPrefix = [
       data.eventName ? `Event: ${data.eventName}` : null,
       data.eventDate ? `Date: ${data.eventDate}` : null,
@@ -37,24 +42,48 @@ export async function POST(req: NextRequest) {
       ? `[${detailsPrefix}]\n\n${data.message}`
       : data.message;
 
-    // Insert into public.leads WITHOUT .select() (RLS allows anonymous INSERT, not SELECT)
-    // NOTE: schema.txt defines public.leads.mobile as d_phone NOT NULL ('^\+?[0-9][0-9 \-]{6,17}$').
-    // Passing '0000000000' keeps submissions working until the DB column is altered to nullable.
-    const { error } = await (supabase.from('leads' as any) as any).insert({
-      full_name: data.name,
-      email: data.email,
-      mobile: '0000000000',
-      message: combinedMessage,
-      source_page: req.headers.get('referer') || '/',
-      consent_given: true,
-      consent_at: new Date().toISOString(),
-      status: 'new',
+    // For sb_secret_ keys, only send `apikey` (sending `Authorization: Bearer sb_secret_...`
+    // in @supabase/supabase-js@2.45.0 causes Supabase gateway to return "Invalid API key").
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      apikey: serviceKey,
+      Prefer: 'return=minimal',
+    };
+    if (!serviceKey.startsWith('sb_secret_')) {
+      headers.Authorization = `Bearer ${serviceKey}`;
+    }
+
+    const res = await fetch(`${url}/rest/v1/leads`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        full_name: data.name,
+        email: data.email,
+        mobile: (data as any).phone || body?.phone || null,
+        message: combinedMessage,
+        source_page: req.headers.get('referer') || '/',
+        consent_given: true,
+        consent_at: new Date().toISOString(),
+        status: 'new',
+      }),
     });
 
-    if (error) {
-      console.error('[CONSULTATION SUBMIT ERROR]', error.message);
+    if (!res.ok) {
+      let errMsg = `HTTP ${res.status}`;
+      try {
+        const errJson = await res.json();
+        errMsg = errJson?.message || errJson?.error_description || errMsg;
+      } catch {
+        // ignore non-JSON error body
+      }
+      console.error('[CONSULTATION SUBMIT ERROR]', {
+        status: res.status,
+        message: errMsg,
+        urlHost: new URL(url).hostname,
+        keyPrefix: serviceKey.slice(0, 10),
+      });
       return NextResponse.json(
-        { success: false, message: `Unable to submit enquiry: ${error.message}` },
+        { success: false, message: `Unable to submit enquiry: ${errMsg}` },
         { status: 500 }
       );
     }
@@ -64,7 +93,7 @@ export async function POST(req: NextRequest) {
       message: 'Enquiry received. Anubhuti will get back to you shortly.',
     });
   } catch (err: any) {
-    console.error('[CONSULTATION EXCEPTION]', err);
+    console.error('[CONSULTATION EXCEPTION]', err?.message || err);
     return NextResponse.json(
       { success: false, message: 'An unexpected error occurred.' },
       { status: 500 }
