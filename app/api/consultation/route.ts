@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
         source: 'form',
         full_name: data.name,
         email: data.email,
-        mobile: (data as any).phone || body?.phone || null,
+        mobile: data.phone,
         message: combinedMessage,
         source_page: req.headers.get('referer') || '/',
         consent_given: true,

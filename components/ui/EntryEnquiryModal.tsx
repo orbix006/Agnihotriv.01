@@ -24,6 +24,7 @@ const ENTRY_EVENT_TYPE_OPTIONS = [
 const entryEnquirySchema = z.object({
   fullName: z.string().min(1, 'Full name is required.'),
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
+  phone: z.string().trim().min(7, 'Phone number is required.'),
   eventType: z.string().min(1, 'Please select an event type.'),
   eventDate: z.string().optional(),
   eventLocation: z.string().min(1, 'Event location is required.'),
@@ -91,6 +92,7 @@ export function EntryEnquiryModal() {
       const payload = {
         name: data.fullName,
         email: data.email,
+        phone: data.phone,
         projectType: data.eventType,
         eventName: `${data.eventType} in ${data.eventLocation}`,
         eventDate: data.eventDate || undefined,
@@ -230,6 +232,16 @@ export function EntryEnquiryModal() {
                         error={errors.email?.message}
                       />
                     </div>
+                  </div>
+
+                  {/* Row 1b: Phone Number */}
+                  <div>
+                    <Input
+                      label="Phone Number *"
+                      placeholder="+91 98765 43210"
+                      {...register('phone')}
+                      error={errors.phone?.message}
+                    />
                   </div>
 
                   {/* Row 2: Event Type & Event Date */}

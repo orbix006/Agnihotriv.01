@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const consultationSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
+  phone: z.string().trim().optional(),
   city: z.string().optional(),
   pinCode: z.string().optional(),
   instrument: z.string().optional(),
