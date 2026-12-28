@@ -57,6 +57,7 @@ export async function POST(req: NextRequest) {
       method: 'POST',
       headers,
       body: JSON.stringify({
+        source: 'form',
         full_name: data.name,
         email: data.email,
         mobile: (data as any).phone || body?.phone || null,
